@@ -745,34 +745,85 @@ async def get_ticket_workflow(case_id: str):
             retry_count += 1
 
     workflow_steps = []
-    step_order = ["intake", "triage", "employee_info", "orchestrate", "route",
-                  "policy_lookup", "hr_resolution", "payroll_lookup", "project_lookup",
-                  "analytics_run", "validate", "synthesize", "approve", "close",
+
+    _STEP_NORMALIZE = {
+        "intake": "intake",
+        "triage": "triage",
+        "ticket_triage": "triage",
+        "employee_info": "employee_info",
+        "employeeinformationagent": "employee_info",
+        "orchestrate": "orchestrate",
+        "ticket_orchestrator": "orchestrate",
+        "route": "orchestrate",
+        "policy_lookup": "policy",
+        "policy_knowledge": "policy",
+        "policyknowledge": "policy",
+        "hr_resolution": "hr_resolution",
+        "hrresolutionagent": "hr_resolution",
+        "payroll_lookup": "payroll",
+        "payroll_support": "payroll",
+        "payrollsupportagent": "payroll",
+        "project_lookup": "project",
+        "projectmanagementagent": "project",
+        "analytics_run": "analytics",
+        "analyticsagent": "analytics",
+        "validate": "validate",
+        "quality_validation": "validate",
+        "qualityvalidationagent": "validate",
+        "synthesize": "synthesize",
+        "approve": "approve",
+        "close": "close",
+        "challenge": "challenge",
+        "backup_escalation": "backup_escalation",
+    }
+    _STEP_DISPLAY = {
+        "intake": "Intake",
+        "triage": "Triage Agent",
+        "employee_info": "Employee Info",
+        "orchestrate": "Orchestrator",
+        "policy": "Policy Agent",
+        "hr_resolution": "HR Resolution",
+        "payroll": "Payroll Agent",
+        "project": "Project Agent",
+        "analytics": "Analytics Agent",
+        "validate": "Quality Validation",
+        "synthesize": "Synthesize",
+        "approve": "Approval Gate",
+        "close": "Close",
+        "challenge": "Challenge",
+        "backup_escalation": "Backup Escalation",
+    }
+    step_order = ["intake", "triage", "employee_info", "orchestrate",
+                  "policy", "hr_resolution", "payroll", "project",
+                  "analytics", "validate", "synthesize", "approve", "close",
                   "challenge", "backup_escalation"]
 
     seen_steps = {}
     for l in logs:
-        step_key = l.step.lower() if l.step else ""
-        if step_key in ("pretooluse", "posttooluse", "cache", "llm", "notify", "bot", "mcp"):
+        raw = (l.step or "").lower().strip()
+        if raw in ("pretooluse", "posttooluse", "cache", "llm", "notify", "bot", "mcp",
+                    "bot_intent", "token_budget", "alert", "batch_processing"):
             continue
-        if step_key not in seen_steps:
-            seen_steps[step_key] = {
-                "step": l.step,
+        normalized = _STEP_NORMALIZE.get(raw, raw)
+        if normalized not in seen_steps:
+            seen_steps[normalized] = {
+                "step": normalized,
+                "display": _STEP_DISPLAY.get(normalized, l.step),
                 "actor": l.actor,
                 "action": l.action,
                 "status": "completed",
                 "timestamp": str(l.timestamp),
                 "details": l.details,
             }
-        last = seen_steps[step_key]
+        entry = seen_steps[normalized]
         if "failed" in (l.action or "").lower():
-            last["status"] = "failed"
+            entry["status"] = "failed"
         elif "pending" in (l.action or "").lower() or "approval_required" in (l.action or "").lower():
-            last["status"] = "pending"
+            entry["status"] = "pending"
 
-    for step_key in step_order:
-        if step_key in seen_steps:
-            workflow_steps.append(seen_steps[step_key])
+    for key in step_order:
+        if key in seen_steps:
+            workflow_steps.append(seen_steps[key])
     for key, val in seen_steps.items():
         if key not in step_order:
             workflow_steps.append(val)

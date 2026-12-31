@@ -71,8 +71,8 @@ function MetricCard({ label, value, icon }) {
 
 function PipelineNode({ step, isLast, expanded, onToggle }) {
   const key = (step.step || "").toLowerCase();
-  const label = STEP_LABELS[key] || step.step || "Step";
-  const icon = STEP_ICONS[key] || "\u2B50";
+  const label = step.display || STEP_LABELS[key] || step.step || "Step";
+  const icon = STEP_ICONS[key] || "\u25CF";
   const cls = STATUS_CLS[step.status] || "wf-status-completed";
 
   return (
@@ -170,21 +170,39 @@ export default function AgentWorkflow({ caseId }) {
   const [activeTab, setActiveTab] = useState("pipeline");
   const [selectedRun, setSelectedRun] = useState("");
 
-  useEffect(() => {
+  const loadData = () => {
     if (!caseId) return;
     setLoading(true);
     setError(null);
     getTicketWorkflow(caseId)
       .then((res) => {
         setData(res);
-        if (res.runs?.length) setSelectedRun(res.runs[res.runs.length - 1]);
+        if (res.runs?.length && !selectedRun) setSelectedRun(res.runs[res.runs.length - 1]);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [caseId]);
+  };
 
-  if (loading) return <div className="wf-loading"><span className="spinner" /> Loading workflow data\u2026</div>;
-  if (error) return <div className="wf-error-box">Could not load workflow: {error}</div>;
+  useEffect(() => { loadData(); }, [caseId]);
+
+  useEffect(() => {
+    if (!data || !caseId) return;
+    const hasWorkflow = data.workflow_steps && data.workflow_steps.length > 0;
+    if (hasWorkflow) return;
+    const interval = setInterval(() => {
+      getTicketWorkflow(caseId)
+        .then((res) => {
+          setData(res);
+          if (res.runs?.length && !selectedRun) setSelectedRun(res.runs[res.runs.length - 1]);
+          if (res.workflow_steps && res.workflow_steps.length > 0) clearInterval(interval);
+        })
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [data, caseId]);
+
+  if (loading && !data) return <div className="wf-loading"><span className="spinner" /> Loading workflow data...</div>;
+  if (error && !data) return <div className="wf-error-box">Could not load workflow: {error}</div>;
   if (!data) return null;
 
   const m = data.metrics;
@@ -202,17 +220,22 @@ export default function AgentWorkflow({ caseId }) {
     <div className="wf-container">
       <div className="wf-section-title">
         <span>{"\u2699"} Agent Workflow</span>
-        {data.runs.length > 1 && (
-          <select
-            className="wf-run-select"
-            value={selectedRun}
-            onChange={(e) => setSelectedRun(e.target.value)}
-          >
+        <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+          <button className="btn btn-sm btn-ghost" onClick={loadData} disabled={loading} title="Refresh">
+            {loading ? "\u23F3" : "\u21BB"}
+          </button>
+          {data.runs.length > 1 && (
+            <select
+              className="wf-run-select"
+              value={selectedRun}
+              onChange={(e) => setSelectedRun(e.target.value)}
+            >
             {data.runs.map((r, i) => (
               <option key={r} value={r}>Run {i + 1}: {r.slice(0, 8)}</option>
             ))}
           </select>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Metrics */}
@@ -243,7 +266,13 @@ export default function AgentWorkflow({ caseId }) {
       {activeTab === "pipeline" && (
         <div className="wf-pipeline">
           {data.workflow_steps.length === 0 ? (
-            <div className="wf-empty">No workflow steps recorded for this ticket.</div>
+            <div className="wf-empty">
+              {data.ticket?.status === "open" ? (
+                <><span className="spinner" /> Agents are processing this ticket... Click <strong>{"\u21BB"}</strong> to refresh.</>
+              ) : (
+                "No workflow steps recorded for this ticket."
+              )}
+            </div>
           ) : (
             data.workflow_steps.map((step, i) => (
               <PipelineNode
