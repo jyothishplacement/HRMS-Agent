@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireDesk Architecture Diagram</title>
+<style>
+  :root {
+    --bg: #0f1123;
+    --card: #1a1f3a;
+    --border: #2a3060;
+    --accent: #00d2ff;
+    --accent2: #7b2ff7;
+    --green: #00e676;
+    --orange: #ffa500;
+    --red: #ff4545;
+    --yellow: #ffd700;
+    --white: #e8e8f0;
+    --muted: #8888aa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--white); font-family: 'Segoe UI', system-ui, sans-serif; padding: 32px; min-width: 1200px; }
+  h1 { text-align: center; color: var(--accent); font-size: 28px; margin-bottom: 8px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+  .layer { margin-bottom: 24px; border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: var(--card); position: relative; }
+  .layer-label { position: absolute; top: -12px; left: 20px; background: var(--bg); padding: 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .layer-label.ui { color: var(--accent); }
+  .layer-label.api { color: var(--accent2); }
+  .layer-label.bot { color: var(--green); }
+  .layer-label.workflow { color: var(--orange); }
+  .layer-label.agents { color: var(--yellow); }
+  .layer-label.cross { color: var(--red); }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .box { background: #222850; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; min-width: 140px; text-align: center; }
+  .box.llm { border-color: var(--accent); }
+  .box.rule { border-color: var(--muted); }
+  .box .title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .box .desc { font-size: 11px; color: var(--muted); }
+  .box .tag { display: inline-block; font-size: 9px; padding: 2px 6px; border-radius: 4px; margin-top: 4px; font-weight: 600; }
+  .tag.gemini { background: rgba(0,210,255,0.15); color: var(--accent); }
+  .tag.rules { background: rgba(136,136,170,0.15); color: var(--muted); }
+  .tag.cached { background: rgba(0,230,118,0.15); color: var(--green); }
+
+  .arrow-row { text-align: center; padding: 8px 0; }
+  .arrow-row svg { vertical-align: middle; }
+
+  .flow-row { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; padding: 8px 0; }
+  .flow-node { background: #222850; border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .flow-node.active { border-color: var(--orange); color: var(--orange); }
+  .flow-arrow { color: var(--muted); font-size: 18px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+
+  .legend { display: flex; gap: 24px; justify-content: center; margin-top: 24px; padding: 12px; background: var(--card); border-radius: 8px; border: 1px solid var(--border); }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .hook-wrap { display: flex; align-items: stretch; gap: 0; }
+  .hook { writing-mode: vertical-rl; text-orientation: mixed; background: rgba(255,69,69,0.1); border: 1px solid var(--red); color: var(--red); font-size: 10px; font-weight: 700; padding: 8px 4px; border-radius: 6px 0 0 6px; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+  .hook:last-child { border-radius: 0 6px 6px 0; }
+  .hook-content { flex: 1; }
+
+  .intent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .intent { background: #222850; border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 11px; }
+  .intent .num { color: var(--accent); font-weight: 700; margin-right: 4px; }
+</style>
+</head>
+<body>
+
+<h1>HireDesk — System Architecture</h1>
+<p class="subtitle">AI-Powered HR Management System | 9 Agents (5 LLM + 4 Rule-Based) | 7 Gemini Integration Points | 18 Intents | LangGraph Orchestration</p>
+
+<!-- Layer 1: UI -->
+<div class="layer">
+  <div class="layer-label ui">Layer 1 — User Interface</div>
+  <div class="row">
+    <div class="box"><div class="title">React + Vite</div><div class="desc">11 tabs: Dashboard, Tickets, Chat, Employee, Project, Task, etc.</div></div>
+    <div class="box"><div class="title">ChatBot Component</div><div class="desc">Primary interface — natural language messages</div></div>
+    <div class="box"><div class="title">Auth (Login + Signup)</div><div class="desc">Password-based, role from DB, 13 employees across US/UK/India</div></div>
+    <div class="box"><div class="title">Auth Context</div><div class="desc">employee_id, role, employeeName, token session</div><div class="tag rules">SESSION STATE</div></div>
+  </div>
+</div>
+
+<div class="arrow-row">
+  <svg width="40" height="30"><path d="M20 0 L20 20 L14 14 M20 20 L26 14" stroke="#00d2ff" stroke-width="2" fill="none"/></svg>
+  <span style="color:var(--muted); font-size:11px">HTTP / REST</span>
+</div>
+
+<!-- Layer 2: MCP Server -->
+<div class="layer">
+  <div class="layer-label api">Layer 2 — MCP Server (FastAPI)</div>
+  <div class="grid-4">
+    <div class="box"><div class="title">Auth</div><div class="desc">/mcp/signin, /mcp/signup, /mcp/signout<br>Password auth, 5 roles from DB</div></div>
+    <div class="box"><div class="title">Data Tools</div><div class="desc">/mcp/tools/policy_search<br>/mcp/tools/leave_balance<br>/mcp/tools/search</div></div>
+    <div class="box"><div class="title">Workflow Tools</div><div class="desc">/mcp/case/create, update<br>/mcp/workflow/run<br>/mcp/workflow/dry_run</div></div>
+    <div class="box"><div class="title">Bot & Telemetry</div><div class="desc">/mcp/bot/chat<br>/mcp/bot/suggestions<br>/mcp/telemetry/cache_stats</div></div>
+  </div>
+</div>
+
+<div class="arrow-row">
+  <svg width="40" height="30"><path d="M20 0 L20 20 L14 14 M20 20 L26 14" stroke="#7b2ff7" stroke-width="2" fill="none"/></svg>
+</div>
+
+<!-- Layer 3: Bot -->
+<div class="layer">
+  <div class="layer-label bot">Layer 3 — Chat Bot (Intent Classification)</div>
+  <div class="row" style="margin-bottom:12px">
+    <div class="box llm" style="min-width:300px">
+      <div class="title">Gemini Intent Classifier</div>
+      <div class="desc">Classifies every message into 1 of 18 intents with confidence score + extracted fields</div>
+      <div class="tag gemini">GEMINI LLM</div>
+      <div class="tag cached">CACHED 30 MIN</div>
+    </div>
+    <div class="box" style="min-width:200px">
+      <div class="title">Input Sanitization</div>
+      <div class="desc">Prompt injection, SQL injection, XSS detection, PII masking</div>
+      <div class="tag rules">SP1</div>
+    </div>
+    <div class="box" style="min-width:200px">
+      <div class="title">Intent Handler Registry</div>
+      <div class="desc">18 handlers mapped to functions<br>Role checks enforced in code</div>
+    </div>
+  </div>
+  <div class="intent-grid">
+    <div class="intent"><span class="num">1</span>greeting</div>
+    <div class="intent"><span class="num">2</span>create_ticket</div>
+    <div class="intent"><span class="num">3</span>check_status</div>
+    <div class="intent"><span class="num">4</span>list_tickets</div>
+    <div class="intent"><span class="num">5</span>approve_ticket</div>
+    <div class="intent"><span class="num">6</span>reject_ticket</div>
+    <div class="intent"><span class="num">7</span>send_back_ticket</div>
+    <div class="intent"><span class="num">8</span>challenge_ticket</div>
+    <div class="intent"><span class="num">9</span>close_ticket</div>
+    <div class="intent"><span class="num">10</span>reopen_ticket</div>
+    <div class="intent"><span class="num">11</span>escalate_ticket</div>
+    <div class="intent"><span class="num">12</span>reassign_ticket</div>
+    <div class="intent"><span class="num">13</span>agent_activity</div>
+    <div class="intent"><span class="num">14</span>policy_question</div>
+    <div class="intent"><span class="num">15</span>leave_balance</div>
+    <div class="intent"><span class="num">16</span>payroll_info</div>
+    <div class="intent"><span class="num">17</span>escalate_human</div>
+    <div class="intent"><span class="num">18</span>general_question</div>
+  </div>
+</div>
+
+<div class="arrow-row">
+  <svg width="40" height="30"><path d="M20 0 L20 20 L14 14 M20 20 L26 14" stroke="#00e676" stroke-width="2" fill="none"/></svg>
+  <span style="color:var(--muted); font-size:11px">create_ticket intent triggers full workflow</span>
+</div>
+
+<!-- Layer 4: LangGraph Workflow -->
+<div class="layer">
+  <div class="layer-label workflow">Layer 4 — LangGraph Workflow (9-Agent Pipeline)</div>
+  <div style="margin-bottom:12px; text-align:center; color:var(--muted); font-size:11px">TicketState (20+ fields) flows through every node | Checkpointed to SQLite after each step</div>
+  <div class="flow-row">
+    <div class="flow-node">START</div><span class="flow-arrow">→</span>
+    <div class="flow-node active">intake</div><span class="flow-arrow">→</span>
+    <div class="flow-node active">triage<br><span style="font-size:9px;color:var(--accent)">Gemini</span></div><span class="flow-arrow">→</span>
+    <div class="flow-node active">employee_info<br><span style="font-size:9px;color:var(--muted)">Rules</span></div><span class="flow-arrow">→</span>
+    <div class="flow-node active">route<br><span style="font-size:9px;color:var(--accent)">Gemini + Guardrails</span></div><span class="flow-arrow">→</span>
+    <div class="flow-node active" style="border-color:var(--yellow)">execute_subagents<br><span style="font-size:9px;color:var(--yellow)">Dynamic</span></div><span class="flow-arrow">→</span>
+    <div class="flow-node active">validate<br><span style="font-size:9px;color:var(--accent)">Gemini</span></div><span class="flow-arrow">→</span>
+    <div class="flow-node active">synthesize<br><span style="font-size:9px;color:var(--accent)">Gemini</span></div><span class="flow-arrow">→</span>
+    <div class="flow-node" style="border-color:var(--red);color:var(--red)">approve?</div><span class="flow-arrow">→</span>
+    <div class="flow-node active">close</div><span class="flow-arrow">→</span>
+    <div class="flow-node">END</div>
+  </div>
+</div>
+
+<div class="arrow-row">
+  <svg width="40" height="30"><path d="M20 0 L20 20 L14 14 M20 20 L26 14" stroke="#ffa500" stroke-width="2" fill="none"/></svg>
+  <span style="color:var(--muted); font-size:11px">Orchestrator (Gemini) reasons about which agents to dispatch, guardrails enforce hard rules</span>
+</div>
+
+<!-- Layer 5: Agents -->
+<div class="layer">
+  <div class="layer-label agents">Layer 5 — Specialized Agents (Wrapped by Hooks)</div>
+  <div class="hook-wrap">
+    <div class="hook">PRE<br>TOOL<br>USE</div>
+    <div class="hook-content">
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 10px;">
+        <div class="box llm">
+          <div class="title">AG-003: Triage</div>
+          <div class="desc">Category, priority, multi-area classification</div>
+          <div class="tag gemini">GEMINI</div>
+          <div class="tag cached">CACHED 30m</div>
+        </div>
+        <div class="box llm">
+          <div class="title">AG-004: Policy Knowledge</div>
+          <div class="desc">Policy retrieval + cited synthesis</div>
+          <div class="tag gemini">GEMINI</div>
+          <div class="tag cached">CACHED 1h</div>
+        </div>
+        <div class="box rule">
+          <div class="title">AG-005: Employee Info</div>
+          <div class="desc">Record completeness check (6 fields)</div>
+          <div class="tag rules">RULE-BASED</div>
+        </div>
+        <div class="box llm">
+          <div class="title">AG-006: HR Resolution</div>
+          <div class="desc">Leave, approval, resolution responses</div>
+          <div class="tag gemini">GEMINI</div>
+          <div class="tag cached">CACHED 15m</div>
+        </div>
+        <div class="box rule">
+          <div class="title">AG-007: Payroll Support</div>
+          <div class="desc">Salary lookup, own-data-only access</div>
+          <div class="tag rules">RULE-BASED</div>
+          <div class="tag" style="background:rgba(255,69,69,0.15);color:var(--red)">NEVER CACHED</div>
+        </div>
+        <div class="box llm">
+          <div class="title">AG-008: Quality Validation</div>
+          <div class="desc">Validate all outputs, detect leaks</div>
+          <div class="tag gemini">GEMINI</div>
+          <div class="tag cached">CACHED 15m</div>
+        </div>
+        <div class="box rule">
+          <div class="title">AG-009: Project Mgmt</div>
+          <div class="desc">Linked projects, milestones, tasks</div>
+          <div class="tag rules">RULE-BASED</div>
+        </div>
+        <div class="box rule">
+          <div class="title">AG-010: Analytics</div>
+          <div class="desc">Aggregate stats by status/cat/pri</div>
+          <div class="tag rules">RULE-BASED</div>
+        </div>
+      </div>
+    </div>
+    <div class="hook">POST<br>TOOL<br>USE</div>
+  </div>
+  <div style="margin-top:8px; display:flex; gap:24px; justify-content:center; font-size:11px;">
+    <span style="color:var(--red)">PreToolUse: Permission + Input Validation + Approval Gate + Injection Block</span>
+    <span style="color:var(--red)">PostToolUse: Completeness + Data Leak Detection + PII Mask + Anomaly Check</span>
+  </div>
+</div>
+
+<div class="arrow-row">
+  <svg width="40" height="30"><path d="M20 0 L20 20 L14 14 M20 20 L26 14" stroke="#ff4545" stroke-width="2" fill="none"/></svg>
+</div>
+
+<!-- Layer 6: Cross-Cutting -->
+<div class="layer">
+  <div class="layer-label cross">Layer 6 — Cross-Cutting Concerns</div>
+  <div class="grid-6">
+    <div class="box"><div class="title" style="color:var(--accent)">Cache</div><div class="desc">In-memory TTL<br>6 cached layers<br>SHA-256 keys<br>Sensitive blocked</div></div>
+    <div class="box"><div class="title" style="color:var(--green)">Scratchpad</div><div class="desc">Per-case notes<br>72hr TTL<br>10KB max<br>PII-masked</div></div>
+    <div class="box"><div class="title" style="color:var(--yellow)">Audit Log</div><div class="desc">Every action<br>case_id + run_id<br>+ step + actor<br>+ timestamp</div></div>
+    <div class="box"><div class="title" style="color:var(--orange)">Token Budget</div><div class="desc">2K per ticket<br>100K daily<br>Alert on exceed<br>Cost tracking</div></div>
+    <div class="box"><div class="title" style="color:var(--red)">Governance</div><div class="desc">Backup approver<br>Challenge mech<br>Self-approval block<br>Dry-run mode</div></div>
+    <div class="box"><div class="title" style="color:var(--accent2)">Operations</div><div class="desc">Sanitize input<br>Duplicate detect<br>Idempotency<br>Notifications</div></div>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Gemini LLM Agent</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--muted)"></div> Rule-Based Agent</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Cached</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Security Hook</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> LangGraph Node</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div> Dynamic Dispatch</div>
+</div>
+
+<p style="text-align:center; color:var(--muted); font-size:12px; margin-top:16px">HireDesk Architecture | Jyothish Boyina | Perficient | December 2026</p>
+
+</body>
+</html>

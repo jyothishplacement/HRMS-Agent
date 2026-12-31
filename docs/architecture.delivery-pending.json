@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "e5cade64-c354-4a6a-9304-d249368aa2f1",
+  "input": "C:\\WORK\\GGTP_BLR_PD_SEP_26\\Projects\\Individual\\Jyothish-Boyina\\HRMS Agent\\architecture.json",
+  "output": "C:\\WORK\\GGTP_BLR_PD_SEP_26\\Projects\\Individual\\Jyothish-Boyina\\HRMS Agent\\docs\\architecture.html"
+}

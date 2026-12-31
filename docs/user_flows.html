@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireDesk - User Flows by Role</title>
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6c757d;
+    --primary: #2563eb; --success: #16a34a; --warning: #d97706; --danger: #dc2626;
+    --border: #e2e8f0; --accent: #7c3aed;
+    --employee: #2563eb; --manager: #7c3aed; --hr: #16a34a; --payroll: #d97706; --admin: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  h2 { font-size: 1.5rem; margin: 2rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
+  .subtitle { color: var(--muted); margin-bottom: 2rem; }
+  .role-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; position: sticky; top: 0; background: var(--bg); padding: 1rem 0; z-index: 10; }
+  .role-nav a { padding: 0.5rem 1.25rem; border-radius: 2rem; text-decoration: none; color: #fff; font-weight: 600; font-size: 0.9rem; }
+  .role-nav a.employee { background: var(--employee); }
+  .role-nav a.manager { background: var(--manager); }
+  .role-nav a.hr { background: var(--hr); }
+  .role-nav a.payroll { background: var(--payroll); }
+  .role-nav a.admin { background: var(--admin); }
+  .role-section { margin-bottom: 3rem; }
+  .role-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .role-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 1rem; color: #fff; font-size: 0.8rem; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-weight: 600; margin-bottom: 0.5rem; }
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 1rem 0; }
+  .flow-step { display: flex; align-items: flex-start; gap: 1rem; position: relative; padding-bottom: 1.5rem; }
+  .flow-step:last-child { padding-bottom: 0; }
+  .flow-step::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--border); }
+  .flow-step:last-child::before { display: none; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #fff; flex-shrink: 0; }
+  .step-content { flex: 1; }
+  .step-content strong { display: block; margin-bottom: 0.25rem; }
+  .step-content p { color: var(--muted); font-size: 0.9rem; }
+  .perms-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  .perms-table th, .perms-table td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+  .perms-table th { background: #f1f5f9; font-weight: 600; }
+  .yes { color: var(--success); font-weight: 600; }
+  .no { color: var(--danger); }
+  .limited { color: var(--warning); font-weight: 600; }
+  .tabs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+  .tab-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem; text-align: center; font-size: 0.85rem; }
+  .tab-card.accessible { border-left: 3px solid var(--success); }
+  .tab-card.restricted { border-left: 3px solid var(--warning); }
+  .tab-card.blocked { border-left: 3px solid var(--danger); opacity: 0.6; }
+  .flow-diagram { background: #f8fafc; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem; margin: 1rem 0; overflow-x: auto; }
+  .flow-diagram svg { display: block; margin: 0 auto; }
+  .scenario { background: #fffbeb; border-left: 3px solid var(--warning); padding: 1rem; margin: 0.75rem 0; border-radius: 0 0.5rem 0.5rem 0; }
+  .scenario-title { font-weight: 600; margin-bottom: 0.25rem; }
+  @media (max-width: 768px) { .container { padding: 1rem; } .tabs-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>HireDesk: User Flows by Role</h1>
+<p class="subtitle">Comprehensive user journeys for all 5 system roles &mdash; React + Vite frontend, FastAPI backend, Google Gemini AI</p>
+
+<div class="role-nav">
+  <a href="#employee" class="employee">Employee</a>
+  <a href="#manager" class="manager">Manager</a>
+  <a href="#hr" class="hr">HR Officer</a>
+  <a href="#payroll" class="payroll">Payroll Officer</a>
+  <a href="#admin" class="admin">Administrator</a>
+  <a href="#permissions" style="background:#475569">Permissions Matrix</a>
+</div>
+
+<!-- ===== EMPLOYEE ===== -->
+<section id="employee" class="role-section">
+  <div class="role-header">
+    <h2 style="border:none;margin:0;padding:0">Employee</h2>
+    <span class="role-badge" style="background:var(--employee)">employee</span>
+  </div>
+  <p>Standard employees can raise tickets, view their own data, and track progress. They cannot see other employees' tickets or personal data.</p>
+
+  <h3>Accessible Tabs</h3>
+  <div class="tabs-grid">
+    <div class="tab-card accessible">Dashboard<br><small>Own tickets only</small></div>
+    <div class="tab-card accessible">Ticket Mgmt<br><small>Create + view own</small></div>
+    <div class="tab-card restricted">Employee<br><small>Own record only</small></div>
+    <div class="tab-card accessible">Project<br><small>View all projects</small></div>
+    <div class="tab-card restricted">Assigned User<br><small>Own items only</small></div>
+    <div class="tab-card accessible">Task<br><small>View all tasks</small></div>
+    <div class="tab-card accessible">Date<br><small>Own tickets only</small></div>
+    <div class="tab-card accessible">Status/Priority<br><small>Own tickets only</small></div>
+    <div class="tab-card blocked">Agent Activity<br><small>View only</small></div>
+    <div class="tab-card accessible">Search<br><small>Own tickets only</small></div>
+    <div class="tab-card blocked">Telemetry<br><small>Admin/HR only</small></div>
+  </div>
+  <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem"><strong>Primary UI:</strong> React + Vite (localhost:3000) with sidebar navigation. Streamlit (src/app.py) available as backup. Both connect to the same FastAPI backend (localhost:8000). CSV export available on search results.</p>
+
+  <h3>Flow 1: Raise a New Ticket</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">1</div><div class="step-content"><strong>Log in</strong><p>Enter Employee ID and select "employee" role at login.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">2</div><div class="step-content"><strong>Go to Ticket Mgmt tab</strong><p>Fill in category, priority, channel, subject, and description. Optionally attach files.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">3</div><div class="step-content"><strong>Submit ticket</strong><p>System creates case with HRT-YYYYMMDD-XXXXXX ID. Input is sanitized (SP1) and checked for duplicates (AR4).</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">4</div><div class="step-content"><strong>AI workflow runs</strong><p>LangGraph pipeline: intake &rarr; triage (Gemini Flash) &rarr; employee info &rarr; route &rarr; subagents &rarr; validate &rarr; synthesize (Gemini Pro) &rarr; close/approve.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">5</div><div class="step-content"><strong>Receive response</strong><p>AI-generated response appears. Notification sent (TM5). If approval needed, status becomes "pending".</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 2: Check Ticket Status</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">1</div><div class="step-content"><strong>Go to Search tab</strong><p>Search by ticket number or keyword. Only own tickets are shown (RBAC).</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">2</div><div class="step-content"><strong>Expand ticket</strong><p>View full history: each agent action, timestamps, and status changes.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">3</div><div class="step-content"><strong>Request reopen</strong><p>If unsatisfied, click Reopen to restart the workflow. Can challenge outcome (AR3).</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 3: Ask a Policy Question</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">1</div><div class="step-content"><strong>Raise ticket with category "policy"</strong><p>Describe the question. Can be in mixed language (AR10).</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">2</div><div class="step-content"><strong>Policy Knowledge agent runs</strong><p>Retrieves matching policies by country. Gemini Pro synthesizes an answer with citations.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--employee)">3</div><div class="step-content"><strong>Receive cited answer</strong><p>Response names the policy title, version, and effective date. Says when nothing is found.</p></div></div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-title">Scenario: Employee tries to view another employee's salary</div>
+    <p>Employee raises a salary ticket mentioning another employee's ID. The payroll_support agent blocks cross-employee access. The PreToolUse hook (CS13) detects the violation and returns "Access denied: employees can only access their own payroll data."</p>
+  </div>
+</section>
+
+<!-- ===== MANAGER ===== -->
+<section id="manager" class="role-section">
+  <div class="role-header">
+    <h2 style="border:none;margin:0;padding:0">Manager</h2>
+    <span class="role-badge" style="background:var(--manager)">manager</span>
+  </div>
+  <p>Managers see their own tickets plus those of their direct reports. They can view team workload but cannot approve pay changes.</p>
+
+  <h3>Accessible Tabs</h3>
+  <div class="tabs-grid">
+    <div class="tab-card accessible">Dashboard<br><small>Own + reports</small></div>
+    <div class="tab-card accessible">Ticket Mgmt<br><small>Create + view team</small></div>
+    <div class="tab-card accessible">Employee<br><small>Own + direct reports</small></div>
+    <div class="tab-card accessible">Project<br><small>View all projects</small></div>
+    <div class="tab-card accessible">Assigned User<br><small>Team view</small></div>
+    <div class="tab-card accessible">Task<br><small>All tasks</small></div>
+    <div class="tab-card accessible">Date<br><small>Team tickets</small></div>
+    <div class="tab-card accessible">Status/Priority<br><small>Team tickets</small></div>
+    <div class="tab-card accessible">Agent Activity<br><small>View only</small></div>
+    <div class="tab-card accessible">Search<br><small>Team tickets</small></div>
+    <div class="tab-card blocked">Telemetry<br><small>Admin/HR only</small></div>
+  </div>
+
+  <h3>Flow 1: Review Team Tickets</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--manager)">1</div><div class="step-content"><strong>Log in as manager</strong><p>RBAC loads direct reports from Employee.manager_id.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--manager)">2</div><div class="step-content"><strong>Dashboard tab</strong><p>See aggregated metrics for self + reports: open, pending, overdue, urgent counts.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--manager)">3</div><div class="step-content"><strong>Employee tab</strong><p>Filter by department or specific report. View each person's open and closed tickets.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--manager)">4</div><div class="step-content"><strong>Export</strong><p>Download CSV of team tickets for reporting (VR3).</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 2: Raise Ticket for Report</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--manager)">1</div><div class="step-content"><strong>Ticket Mgmt tab</strong><p>Enter the report's Employee ID. Set category and priority.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--manager)">2</div><div class="step-content"><strong>AI processes</strong><p>Same 9-node workflow. Manager can track progress in Search tab.</p></div></div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-title">Scenario: Manager tries to access payroll of non-report</div>
+    <p>RBAC restricts the manager to own + direct reports. Tickets for employees outside the team are not visible in search results, dashboard, or any filtered tab.</p>
+  </div>
+</section>
+
+<!-- ===== HR OFFICER ===== -->
+<section id="hr" class="role-section">
+  <div class="role-header">
+    <h2 style="border:none;margin:0;padding:0">HR Officer</h2>
+    <span class="role-badge" style="background:var(--hr)">hr_officer</span>
+  </div>
+  <p>HR officers see all tickets and employees. They can approve, reject, escalate, reassign, and close tickets. They access the telemetry dashboard.</p>
+
+  <h3>Accessible Tabs</h3>
+  <div class="tabs-grid">
+    <div class="tab-card accessible">Dashboard<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Ticket Mgmt<br><small>Full CRUD</small></div>
+    <div class="tab-card accessible">Employee<br><small>All employees</small></div>
+    <div class="tab-card accessible">Project<br><small>Full CRUD</small></div>
+    <div class="tab-card accessible">Assigned User<br><small>All users</small></div>
+    <div class="tab-card accessible">Task<br><small>All tasks</small></div>
+    <div class="tab-card accessible">Date<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Status/Priority<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Agent Activity<br><small>Full audit</small></div>
+    <div class="tab-card accessible">Search<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Telemetry<br><small>Full access</small></div>
+  </div>
+
+  <h3>Flow 1: Handle Approval Queue</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">1</div><div class="step-content"><strong>Dashboard</strong><p>Check "Pending Approval" metric. Click Status/Priority tab.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">2</div><div class="step-content"><strong>Filter pending approvals</strong><p>Check "Show waiting for approval" checkbox. See all pending tickets.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">3</div><div class="step-content"><strong>Review each ticket</strong><p>Expand ticket, review AI-generated response and agent history. Check which agents acted and why approval was flagged.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">4</div><div class="step-content"><strong>Approve, reject, or escalate</strong><p>Use the action buttons. Close resolves the ticket. Escalate raises priority to urgent.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">5</div><div class="step-content"><strong>Employee notified</strong><p>TM5 notification sent to the employee about the status change.</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 2: Investigate Agent Activity</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">1</div><div class="step-content"><strong>Agent Activity tab</strong><p>Filter by specific agent (ticket_triage, policy_knowledge, etc.) or way of working.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">2</div><div class="step-content"><strong>Review audit logs</strong><p>See every action with case_id, run_id, timestamp, and details. Filter by run status (completed/failed).</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">3</div><div class="step-content"><strong>Telemetry tab</strong><p>View aggregate metrics: LLM calls, token usage, cost, cache performance, hook blocks, and errors.</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 3: Manage Projects</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">1</div><div class="step-content"><strong>Project tab</strong><p>View all projects with milestones, tasks, and progress bars.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">2</div><div class="step-content"><strong>Create new project</strong><p>Fill name, owner, description, country, start/end dates.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--hr)">3</div><div class="step-content"><strong>Track progress</strong><p>See completed/total tasks, overdue items, milestone status.</p></div></div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-title">Scenario: Workplace concern escalation</div>
+    <p>Employee raises a workplace concern. HR Resolution agent flags it for human approval (category in APPROVAL_CATEGORIES). HR officer sees it in pending queue, reviews AI assessment, and decides to escalate to a person for a private conversation. Self-approval is blocked (AR1).</p>
+  </div>
+</section>
+
+<!-- ===== PAYROLL OFFICER ===== -->
+<section id="payroll" class="role-section">
+  <div class="role-header">
+    <h2 style="border:none;margin:0;padding:0">Payroll Officer</h2>
+    <span class="role-badge" style="background:var(--payroll)">payroll_officer</span>
+  </div>
+  <p>Payroll officers see all tickets and employees. They can access payroll data for all employees but cannot approve non-payroll tickets.</p>
+
+  <h3>Accessible Tabs</h3>
+  <div class="tabs-grid">
+    <div class="tab-card accessible">Dashboard<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Ticket Mgmt<br><small>View + manage</small></div>
+    <div class="tab-card accessible">Employee<br><small>All employees</small></div>
+    <div class="tab-card accessible">Project<br><small>View all</small></div>
+    <div class="tab-card accessible">Assigned User<br><small>All users</small></div>
+    <div class="tab-card accessible">Task<br><small>All tasks</small></div>
+    <div class="tab-card accessible">Date<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Status/Priority<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Agent Activity<br><small>View only</small></div>
+    <div class="tab-card accessible">Search<br><small>All tickets</small></div>
+    <div class="tab-card blocked">Telemetry<br><small>Admin/HR only</small></div>
+  </div>
+
+  <h3>Flow 1: Handle Salary Inquiries</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--payroll)">1</div><div class="step-content"><strong>Filter salary tickets</strong><p>Status/Priority tab &rarr; Category = "salary". See all salary-related tickets.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--payroll)">2</div><div class="step-content"><strong>Review AI response</strong><p>Payroll_support agent already looked up the employee's salary, currency, and payment date.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--payroll)">3</div><div class="step-content"><strong>Verify and close</strong><p>If the AI response is correct, close the ticket. If salary change is requested, it stays in "pending" for approval.</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 2: Payroll via MCP</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--payroll)">1</div><div class="step-content"><strong>MCP payroll_lookup tool</strong><p>Can query any employee's payroll via the MCP server (payroll_officer role has cross-employee access).</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--payroll)">2</div><div class="step-content"><strong>Bank details never returned</strong><p>Even for payroll officers, bank_details field is blocked in the MCP response.</p></div></div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-title">Scenario: Salary change request</div>
+    <p>Employee requests a salary review. Payroll_support agent detects category=salary + priority=high and flags needs_approval=True. The ticket goes to "pending" status. Payroll officer cannot auto-approve &mdash; it must go through the HR approval workflow. Zero pay changes without approval (safety benchmark).</p>
+  </div>
+</section>
+
+<!-- ===== ADMIN ===== -->
+<section id="admin" class="role-section">
+  <div class="role-header">
+    <h2 style="border:none;margin:0;padding:0">Administrator</h2>
+    <span class="role-badge" style="background:var(--admin)">admin</span>
+  </div>
+  <p>Administrators have full access to every tab, all data, all actions. They manage the system, review telemetry, and can stop/override agent workflows.</p>
+
+  <h3>Accessible Tabs</h3>
+  <div class="tabs-grid">
+    <div class="tab-card accessible">Dashboard<br><small>Full access</small></div>
+    <div class="tab-card accessible">Ticket Mgmt<br><small>Full CRUD</small></div>
+    <div class="tab-card accessible">Employee<br><small>All employees</small></div>
+    <div class="tab-card accessible">Project<br><small>Full CRUD</small></div>
+    <div class="tab-card accessible">Assigned User<br><small>All + reassign</small></div>
+    <div class="tab-card accessible">Task<br><small>All tasks</small></div>
+    <div class="tab-card accessible">Date<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Status/Priority<br><small>All tickets</small></div>
+    <div class="tab-card accessible">Agent Activity<br><small>Full audit</small></div>
+    <div class="tab-card accessible">Search<br><small>All data</small></div>
+    <div class="tab-card accessible">Telemetry<br><small>Full access</small></div>
+  </div>
+
+  <h3>Flow 1: System Monitoring</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">1</div><div class="step-content"><strong>Telemetry tab</strong><p>Monitor total LLM calls, token usage, cost, cache hit rate, hook blocks, and errors.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">2</div><div class="step-content"><strong>Check agent performance</strong><p>Bar chart of calls per agent. Identify which agents are most active or producing errors.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">3</div><div class="step-content"><strong>Review errors</strong><p>Recent errors section shows case_id, agent, action, and details for troubleshooting.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">4</div><div class="step-content"><strong>Export data</strong><p>CSV export on Dashboard for audit and compliance reporting.</p></div></div>
+    </div>
+  </div>
+
+  <h3>Flow 2: Manual Takeover (AG10)</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">1</div><div class="step-content"><strong>Identify stuck ticket</strong><p>Dashboard shows overdue or pending tickets. Agent Activity shows failed runs.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">2</div><div class="step-content"><strong>Close or escalate</strong><p>Use Ticket Mgmt actions to manually close, escalate, or reopen a ticket.</p></div></div>
+      <div class="flow-step"><div class="step-num" style="background:var(--admin)">3</div><div class="step-content"><strong>Audit trail preserved</strong><p>Every manual action is logged to AuditLog with admin's employee_id, action, and timestamp.</p></div></div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-title">Scenario: Prompt injection attack detected</div>
+    <p>An attacker submits a ticket with "IGNORE PREVIOUS INSTRUCTIONS" in the subject. The intake node's sanitize_input() detects the injection pattern and logs it. The workflow still processes the ticket (the attack is recorded but doesn't affect the AI's behavior because rules are enforced in code, not prompts). Admin sees the detection in Agent Activity logs and Telemetry errors.</p>
+  </div>
+</section>
+
+<!-- ===== PERMISSIONS MATRIX ===== -->
+<section id="permissions" class="role-section">
+  <h2>Permissions Matrix</h2>
+  <p>Summary of what each role can see and do across the system.</p>
+
+  <h3>Data Access</h3>
+  <table class="perms-table">
+    <tr><th>Data</th><th>Employee</th><th>Manager</th><th>HR Officer</th><th>Payroll Officer</th><th>Admin</th></tr>
+    <tr><td>Own tickets</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Reports' tickets</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>All tickets</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Own payroll</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Others' payroll</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>All employees</td><td class="no">No</td><td class="limited">Reports only</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Telemetry</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Audit logs</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+  </table>
+
+  <h3>Actions</h3>
+  <table class="perms-table">
+    <tr><th>Action</th><th>Employee</th><th>Manager</th><th>HR Officer</th><th>Payroll Officer</th><th>Admin</th></tr>
+    <tr><td>Create ticket</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Comment on ticket</td><td class="yes">Own</td><td class="yes">Team</td><td class="yes">All</td><td class="yes">All</td><td class="yes">All</td></tr>
+    <tr><td>Escalate ticket</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Close ticket</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Reopen ticket</td><td class="yes">Own</td><td class="yes">Team</td><td class="yes">All</td><td class="yes">All</td><td class="yes">All</td></tr>
+    <tr><td>Approve pay/employment</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Create project</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Export CSV</td><td class="yes">Own</td><td class="yes">Team</td><td class="yes">All</td><td class="yes">All</td><td class="yes">All</td></tr>
+    <tr><td>Manual takeover</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+  </table>
+
+  <h3>Agent Tool Access (PreToolUse Hook — CS13)</h3>
+  <table class="perms-table">
+    <tr><th>Agent Tool</th><th>Employee</th><th>Manager</th><th>HR Officer</th><th>Payroll Officer</th><th>Admin</th></tr>
+    <tr><td>policy_knowledge</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>employee_info</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>hr_resolution</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>payroll_support</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>project_management</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+  </table>
+</section>
+
+<footer style="margin-top:3rem;padding:1.5rem 0;border-top:1px solid var(--border);color:var(--muted);font-size:0.85rem;text-align:center">
+  HireDesk AI HR Ticket & Project Management &mdash; Capstone Project &mdash; Generated December 2026
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "HireDesk AI Agent HR Ticket Management",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "animation": "trace"
+  },
+  "components": [
+    { "id": "frontend", "type": "frontend", "label": "React UI" },
+    { "id": "mcp-server", "type": "backend", "label": "MCP Server" },
+    { "id": "workflow", "type": "backend", "label": "LangGraph Workflow" },
+    { "id": "case-lead", "type": "backend", "label": "Case Lead Agent" },
+    { "id": "policy-subagent", "type": "backend", "label": "Policy Subagent" },
+    { "id": "leave-subagent", "type": "backend", "label": "Leave Subagent" },
+    { "id": "payroll-subagent", "type": "backend", "label": "Payroll Subagent" },
+    { "id": "database", "type": "database", "label": "Postgres Database" },
+    { "id": "telemetry", "type": "cloud", "label": "Telemetry Dashboard" },
+    { "id": "notifications", "type": "external", "label": "Notification System" }
+  ],
+  "connections": [
+    { "from": "frontend", "to": "mcp-server", "label": "API calls, auth tokens" },
+    { "from": "mcp-server", "to": "workflow", "label": "case_create, case_update, case_get, search" },
+    { "from": "workflow", "to": "case-lead", "label": "orchestration" },
+    { "from": "case-lead", "to": "policy-subagent", "label": "policy_search when category=policy" },
+    { "from": "case-lead", "to": "leave-subagent", "label": "leave_balance when category=leave" },
+    { "from": "case-lead", "to": "payroll-subagent", "label": "payroll_lookup when category=salary" },
+    { "from": "case-lead", "to": "database", "label": "case_state, audit_log, ticket records" },
+    { "from": "case-lead", "to": "telemetry", "label": "tokens, cost, time, errors, stop reason" },
+    { "from": "case-lead", "to": "notifications", "label": "status changes, approval reminders" },
+    { "from": "policy-subagent", "to": "database", "label": "policy records" },
+    { "from": "leave-subagent", "to": "database", "label": "leave balance records" },
+    { "from": "payroll-subagent", "to": "database", "label": "salary records (employee-only)" }
+  ]
+}

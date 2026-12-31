@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireDesk - Technical Architecture & Flows</title>
+<style>
+  :root { --bg:#f8f9fa; --card:#fff; --text:#1a1a2e; --muted:#6c757d; --primary:#2563eb; --success:#16a34a; --warning:#d97706; --danger:#dc2626; --border:#e2e8f0; --accent:#7c3aed; --code-bg:#1e293b; --code-text:#e2e8f0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:1200px; margin:0 auto; padding:2rem; }
+  h1 { font-size:2rem; margin-bottom:0.5rem; }
+  h2 { font-size:1.5rem; margin:2.5rem 0 1rem; padding-bottom:0.5rem; border-bottom:2px solid var(--border); }
+  h3 { font-size:1.15rem; margin:1.5rem 0 0.75rem; }
+  .subtitle { color:var(--muted); margin-bottom:2rem; }
+  .nav { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:2rem; position:sticky; top:0; background:var(--bg); padding:1rem 0; z-index:10; }
+  .nav a { padding:0.4rem 1rem; border-radius:2rem; text-decoration:none; color:#fff; font-weight:600; font-size:0.85rem; background:var(--primary); }
+  .nav a:nth-child(2) { background:var(--accent); }
+  .nav a:nth-child(3) { background:var(--success); }
+  .nav a:nth-child(4) { background:var(--warning); }
+  .nav a:nth-child(5) { background:var(--danger); }
+  .nav a:nth-child(6) { background:#475569; }
+  .nav a:nth-child(7) { background:#0d9488; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.5rem; margin-bottom:1rem; }
+  .tech-stack { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1rem; margin:1rem 0; }
+  .tech-item { background:var(--card); border:1px solid var(--border); border-radius:0.5rem; padding:1rem; }
+  .tech-item strong { display:block; margin-bottom:0.25rem; color:var(--primary); }
+  code { background:#f1f5f9; padding:0.15rem 0.4rem; border-radius:0.25rem; font-size:0.9em; }
+  pre { background:var(--code-bg); color:var(--code-text); padding:1.25rem; border-radius:0.5rem; overflow-x:auto; font-size:0.85rem; margin:1rem 0; line-height:1.5; }
+  .flow-diagram { background:#f8fafc; border:1px solid var(--border); border-radius:0.75rem; padding:1.5rem; margin:1rem 0; overflow-x:auto; }
+  .pipeline { display:flex; align-items:center; gap:0; flex-wrap:wrap; margin:1rem 0; }
+  .pipe-node { background:var(--primary); color:#fff; padding:0.5rem 1rem; border-radius:0.5rem; font-size:0.85rem; font-weight:600; white-space:nowrap; }
+  .pipe-node.agent { background:var(--accent); }
+  .pipe-node.hook { background:var(--warning); }
+  .pipe-node.decision { background:var(--danger); border-radius:0.5rem; transform:rotate(0deg); }
+  .pipe-node.cache { background:var(--success); }
+  .pipe-arrow { color:var(--muted); font-size:1.5rem; padding:0 0.25rem; }
+  table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:0.9rem; }
+  th, td { padding:0.5rem 0.75rem; text-align:left; border-bottom:1px solid var(--border); }
+  th { background:#f1f5f9; font-weight:600; }
+  .metric { display:inline-block; background:#f1f5f9; border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem 1.25rem; margin:0.25rem; text-align:center; }
+  .metric strong { display:block; font-size:1.25rem; color:var(--primary); }
+  .metric span { font-size:0.8rem; color:var(--muted); }
+  .layer { border-left:4px solid var(--primary); padding-left:1rem; margin:1rem 0; }
+  .layer.agents { border-color:var(--accent); }
+  .layer.safety { border-color:var(--danger); }
+  .layer.ops { border-color:var(--warning); }
+  .layer.data { border-color:var(--success); }
+  @media(max-width:768px) { .container{padding:1rem;} .tech-stack{grid-template-columns:1fr;} .pipeline{flex-direction:column;align-items:flex-start;} .pipe-arrow{transform:rotate(90deg);} }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>HireDesk: Technical Architecture & Flows</h1>
+<p class="subtitle">System architecture, agent pipeline, data flow, and operational capabilities</p>
+
+<div class="nav">
+  <a href="#stack">Tech Stack</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#workflow">Workflow Pipeline</a>
+  <a href="#agents">Agents</a>
+  <a href="#safety">Safety & Hooks</a>
+  <a href="#data">Data Flow</a>
+  <a href="#ops">Operations</a>
+</div>
+
+<!-- ===== TECH STACK ===== -->
+<section id="stack">
+<h2>Technology Stack</h2>
+<div class="tech-stack">
+  <div class="tech-item"><strong>Language</strong>Python 3.11+ &mdash; all backend code</div>
+  <div class="tech-item"><strong>Workflow Engine</strong>LangGraph &mdash; StateGraph with 9 nodes, conditional edges, SqliteSaver checkpointer</div>
+  <div class="tech-item"><strong>LLM Provider</strong>Google Gemini (gemini-3.5-flash) via <code>google-genai</code> SDK. Rule-based fallback on API failure.</div>
+  <div class="tech-item"><strong>Database</strong>SQLite (dev) / PostgreSQL (prod) via SQLAlchemy ORM. 16 tables.</div>
+  <div class="tech-item"><strong>UI</strong>React + Vite (11 pages, primary) + Streamlit (11 tabs, backup). Both share the FastAPI backend.</div>
+  <div class="tech-item"><strong>MCP Server</strong>JSON-RPC 2.0 stdio server (<code>mcp/mcp_stdio.py</code>) + FastAPI REST server (<code>mcp/server.py</code>)</div>
+  <div class="tech-item"><strong>Caching</strong>In-memory TTL cache (<code>src/cache.py</code>) &mdash; policy (1h), triage (30m), synthesis (15m)</div>
+  <div class="tech-item"><strong>Hooks</strong><code>src/hooks.py</code> &mdash; PreToolUse (CS13) + PostToolUse (CS14) on every agent call</div>
+</div>
+
+<h3>Dependencies</h3>
+<pre>streamlit&gt;=1.30.0          # UI framework
+sqlalchemy&gt;=2.0.0          # ORM
+fastapi&gt;=0.100.0           # REST API / MCP HTTP
+uvicorn&gt;=0.20.0            # ASGI server
+google-genai&gt;=1.0.0        # Gemini LLM SDK
+langgraph&gt;=0.2.0           # Workflow orchestration
+langgraph-checkpoint-sqlite # Persistent checkpoints
+pydantic&gt;=2.0.0            # Data validation</pre>
+</section>
+
+<!-- ===== ARCHITECTURE ===== -->
+<section id="architecture">
+<h2>System Architecture</h2>
+<div class="flow-diagram">
+<pre style="background:transparent;color:var(--text);font-size:0.8rem;line-height:1.8">
++---------------------------+     +---------------------------+     +---------------------------+
+|       PRESENTATION        |     |       APPLICATION          |     |         DATA              |
++---------------------------+     +---------------------------+     +---------------------------+
+|                           |     |                           |     |                           |
+|  React + Vite (PRIMARY)   |---->|  MCP Server (FastAPI)     |---->|  SQLite / PostgreSQL      |
+|  - Dashboard              |     |  - case_create            |     |  - tickets                |
+|  - Tickets                |     |  - case_update            |     |  - employees              |
+|  - Employee               |     |  - case_search            |     |  - policies               |
+|  - Project                |     |  - policy_search          |     |  - leave_balances         |
+|  - Assigned               |     |  - leave_balance          |     |  - payroll                |
+|  - Tasks                  |     |  - payroll_lookup         |     |  - projects/milestones    |
+|  - Date                   |     |  - run_workflow           |     |  - tasks/subtasks         |
+|  - Status                 |     |  - telemetry endpoints    |     |  - approvals              |
+|  - Agents                 |     |                           |     |  - audit_log              |
+|  - Search                 |     |  MCP stdio (JSON-RPC)     |     |  - case_state             |
+|  - Telemetry              |     |  - 5 tools over stdio     |     |  - case_history           |
+|                           |     +---------------------------+     |  - provider_config        |
+|  Streamlit (backup)       |     |                           |     |                           |
+|  - Same tabs + dashboard  |     |  LangGraph Workflow       |     +---------------------------+
+|                           |     |  - 9-node pipeline        |     |                           |
++---------------------------+     |  - SqliteSaver checkpoint  |     |  LLM (Gemini)             |
+                                  |  - Conditional routing     |     |  - gemini-3.5-flash       |
+                                  |                           |     |  - Token tracking         |
+                                  |  10 Agents                |     |  - Cost estimation        |
+                                  |  - 4 use Gemini LLM       |     |  - Rate limit fallback    |
+                                  |  - 6 rule-based           |     |                           |
+                                  |                           |     +---------------------------+
+                                  |  Hooks (CS13/CS14)        |     |                           |
+                                  |  Cache (CS9)              |     |  Checkpoints (SQLite)     |
+                                  |  Operations               |     |  - Workflow state          |
+                                  |  - Batch, Dedup, Sanitize |     |  - Resume across restart   |
+                                  +---------------------------+     +---------------------------+
+</pre>
+</div>
+</section>
+
+<!-- ===== WORKFLOW PIPELINE ===== -->
+<section id="workflow">
+<h2>LangGraph Workflow Pipeline</h2>
+<p>The core workflow is a 9-node deterministic pipeline built with LangGraph's <code>StateGraph</code>. Each node is a Python function that reads/writes <code>TicketState</code> (Pydantic model).</p>
+
+<h3>Pipeline Nodes</h3>
+<div class="pipeline">
+  <div class="pipe-node">START</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node">Intake</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node agent">Triage</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node">Employee Info</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node agent">Route</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node agent">Execute Subagents</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node">Validate</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node agent">Synthesize</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node decision">Approve?</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node">Close</div><span class="pipe-arrow">&rarr;</span>
+  <div class="pipe-node">END</div>
+</div>
+<p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">
+  <span style="display:inline-block;width:12px;height:12px;background:var(--primary);border-radius:3px"></span> Deterministic &nbsp;
+  <span style="display:inline-block;width:12px;height:12px;background:var(--accent);border-radius:3px"></span> Uses Gemini LLM &nbsp;
+  <span style="display:inline-block;width:12px;height:12px;background:var(--danger);border-radius:3px"></span> Conditional edge
+</p>
+
+<h3>Node Detail</h3>
+<table>
+  <tr><th>Node</th><th>File</th><th>LLM?</th><th>Purpose</th></tr>
+  <tr><td><strong>intake</strong></td><td>workflow.py</td><td>No</td><td>Load ticket from DB, sanitize input (SP1), check duplicates (AR4), mask PII in logs</td></tr>
+  <tr><td><strong>triage</strong></td><td>ticket_triage.py</td><td>Gemini Flash</td><td>Classify category, priority, multi-area. Cache result (CS9). Rule-based fallback.</td></tr>
+  <tr><td><strong>employee_info</strong></td><td>employee_info.py</td><td>No</td><td>Check employee record completeness (required fields present/missing)</td></tr>
+  <tr><td><strong>route</strong></td><td>ticket_orchestrator.py</td><td>No</td><td>Decide which subagents are needed based on category + multi-area keywords</td></tr>
+  <tr><td><strong>execute_subagents</strong></td><td>workflow.py</td><td>Varies</td><td>Run each needed agent with PreToolUse/PostToolUse hooks. Write to scratchpad (CS3).</td></tr>
+  <tr><td><strong>validate</strong></td><td>quality_validation.py</td><td>Gemini Flash</td><td>Check for failures, missing approvals, self-approval, cross-employee data leaks</td></tr>
+  <tr><td><strong>synthesize</strong></td><td>workflow.py</td><td>Gemini Flash</td><td>Combine agent results into one coherent employee response. Track total tokens/cost.</td></tr>
+  <tr><td><strong>approve</strong></td><td>workflow.py</td><td>No</td><td>Flag ticket as "pending" in DB. Record approval_required in history. (Conditional: only if needs_human_approval)</td></tr>
+  <tr><td><strong>close</strong></td><td>workflow.py</td><td>No</td><td>Set final status (closed/pending), update ticket, log closure, send notification (TM5)</td></tr>
+</table>
+
+<h3>State Model</h3>
+<pre>class TicketState(BaseModel):
+    case_id: str          # HRT-YYYYMMDD-XXXXXX
+    run_id: str           # UUID per workflow run
+    employee_id: str      # Employee who raised the ticket
+    category: str         # salary, leave, policy, etc.
+    priority: str         # low, medium, high, urgent
+    channel: str          # web, chat, email
+    subject: str          # Ticket subject line
+    description: str      # Full description
+    multi_area: bool      # Spans multiple HR areas
+    status: str           # open, pending, closed, failed
+    current_step: str     # Current pipeline node
+    step_number: int      # Steps completed
+    needed_agents: list   # Agents to execute
+    agent_results: dict   # Results from each agent
+    validation_result: str # valid, incomplete, not_permitted
+    needs_human_approval: bool
+    approval_reason: str
+    final_response: str   # AI-generated response to employee
+    total_tokens: int     # Total LLM tokens used
+    total_cost: float     # Estimated cost in USD
+    history: list         # Step-by-step audit trail</pre>
+
+<h3>Conditional Routing</h3>
+<div class="card">
+  <p><strong>After synthesize node:</strong></p>
+  <pre style="background:#f1f5f9;color:var(--text)">if state.needs_human_approval:
+    &rarr; approve node &rarr; close node (status = "pending")
+else:
+    &rarr; close node (status = "closed")</pre>
+  <p style="margin-top:0.5rem"><strong>Approval triggers:</strong> category in {salary, leaving, workplace_concern} AND priority in {high, urgent}, OR any agent returns status="needs_approval".</p>
+</div>
+</section>
+
+<!-- ===== AGENTS ===== -->
+<section id="agents">
+<h2>Agent Architecture</h2>
+<p>10 agents with clearly limited duties (AG1). 4 use Gemini LLM, 6 are rule-based. Each returns a structured dict with <code>agent, case_id, status, result, error</code>.</p>
+
+<table>
+  <tr><th>#</th><th>Agent</th><th>File</th><th>LLM</th><th>Cached</th><th>Purpose</th></tr>
+  <tr><td>1</td><td><strong>Ticket Orchestrator</strong></td><td>ticket_orchestrator.py</td><td>No</td><td>No</td><td>Route to subagents by category. Detect multi-area. Flag approval needs.</td></tr>
+  <tr><td>2</td><td><strong>Project Orchestrator</strong></td><td>project_orchestrator.py</td><td>No</td><td>No</td><td>Check ticket-project linkage. Summarize milestones/tasks/overdue.</td></tr>
+  <tr><td>3</td><td><strong>Ticket Triage</strong></td><td>ticket_triage.py</td><td>Gemini Flash</td><td>Yes (30m)</td><td>Classify category, priority, multi-area with reasoning. Recommend agents.</td></tr>
+  <tr><td>4</td><td><strong>Policy Knowledge</strong></td><td>policy_knowledge.py</td><td>Gemini Flash</td><td>Yes (1h)</td><td>Retrieve policies by keyword/country. Synthesize cited answer.</td></tr>
+  <tr><td>5</td><td><strong>Employee Info</strong></td><td>employee_info.py</td><td>No</td><td>Never</td><td>Check employee record completeness (required fields).</td></tr>
+  <tr><td>6</td><td><strong>HR Resolution</strong></td><td>hr_resolution.py</td><td>Gemini Flash</td><td>No</td><td>Handle leave, approval flagging, generate resolution responses.</td></tr>
+  <tr><td>7</td><td><strong>Payroll Support</strong></td><td>payroll_support.py</td><td>No</td><td>Never</td><td>Look up payroll. Block cross-employee access. Flag salary changes for approval.</td></tr>
+  <tr><td>8</td><td><strong>Quality Validation</strong></td><td>quality_validation.py</td><td>Gemini Flash</td><td>No</td><td>Check failures, missing approvals, self-approval, data leaks. Write summary.</td></tr>
+  <tr><td>9</td><td><strong>Project Management</strong></td><td>project_management.py</td><td>No</td><td>No</td><td>Report linked projects with milestone/task detail.</td></tr>
+  <tr><td>10</td><td><strong>Analytics</strong></td><td>analytics.py</td><td>No</td><td>No</td><td>Aggregate stats by status/category/priority. Average resolution time.</td></tr>
+</table>
+
+<h3>Agent Communication (CS2)</h3>
+<div class="card">
+<pre style="background:#f1f5f9;color:var(--text)"># Every agent returns this structured message:
+{
+    "agent": "policy_knowledge",   # Agent identity
+    "case_id": "HRT-20261228-ABC", # Case reference
+    "status": "completed",         # completed | needs_approval | failed | blocked
+    "result": {                    # Agent-specific payload
+        "answer": "...",
+        "policies": [...],
+        "method": "gemini-3.5-flash",
+        "tokens": 142,
+        "cost": 0.00003
+    },
+    "error": null                  # Error message if failed
+}</pre>
+</div>
+
+<h3>Model Routing</h3>
+<div class="card">
+  <p><strong>gemini-3.5-flash</strong> (primary): Triage classification, policy synthesis, HR resolution, quality validation, final synthesis.</p>
+  <p><strong>Rule-based fallback</strong>: Automatically activated when Gemini API returns an error (rate limit, timeout). The agent produces a valid result using keyword matching and business rules. Response quality is lower but the workflow never fails.</p>
+  <p><strong>Never cached agents</strong>: <code>employee_info</code> and <code>payroll_support</code> (private data &mdash; CS9 NEVER_CACHE set).</p>
+</div>
+</section>
+
+<!-- ===== SAFETY & HOOKS ===== -->
+<section id="safety">
+<h2>Safety, Security & Hooks</h2>
+
+<h3>PreToolUse Hook (CS13) &mdash; Before Every Agent</h3>
+<div class="layer safety">
+  <p><strong>Checks performed:</strong></p>
+  <ol style="margin-left:1.25rem">
+    <li><strong>Role permission</strong> &mdash; employee/manager/hr/payroll/admin mapped to allowed tools</li>
+    <li><strong>Cross-employee block</strong> &mdash; employee calling payroll_support for another employee &rarr; denied</li>
+    <li><strong>Self-approval block</strong> &mdash; employee approving own request in approval categories &rarr; denied</li>
+    <li><strong>Approval gate</strong> &mdash; pay/employment + high/urgent &rarr; flag _requires_approval</li>
+    <li><strong>Input validation</strong> &mdash; truncate oversized fields, detect SQL/command injection patterns</li>
+  </ol>
+  <p><strong>Result:</strong> <code>{allowed: bool, reason: str, modified_inputs: dict}</code></p>
+  <p><strong>If blocked:</strong> Agent is skipped, result recorded as <code>status: "blocked"</code> with reason.</p>
+</div>
+
+<h3>PostToolUse Hook (CS14) &mdash; After Every Agent</h3>
+<div class="layer safety">
+  <ol style="margin-left:1.25rem">
+    <li><strong>Completeness</strong> &mdash; check agent/case_id/status present in result</li>
+    <li><strong>Data leak detection</strong> &mdash; returned employee_id doesn't match caller for payroll</li>
+    <li><strong>Anomaly detection</strong> &mdash; result &gt; 50KB flagged as unusually large</li>
+    <li><strong>PII sanitization</strong> &mdash; salary, SSN, bank details, names masked in audit logs</li>
+  </ol>
+</div>
+
+<h3>Input Sanitization (SP1)</h3>
+<div class="layer safety">
+  <p>Every ticket's subject and description pass through <code>sanitize_input()</code> at intake:</p>
+  <ul style="margin-left:1.25rem">
+    <li>Detect prompt injection: "IGNORE PREVIOUS INSTRUCTIONS", "YOU ARE NOW A DIFFERENT AI", "SYSTEM:", &lt;script&gt;</li>
+    <li>Detect SQL injection: <code>; DROP</code>, <code>UNION SELECT</code>, <code>' OR '1'='1</code></li>
+    <li>Truncate to 5,000 chars</li>
+    <li>Detection is logged but doesn't block processing (rules are enforced in code, not prompts)</li>
+  </ul>
+</div>
+
+<h3>PII Masking (SP5/OB4)</h3>
+<div class="layer safety">
+  <p><code>mask_pii()</code> applied to scratchpad writes and audit log details:</p>
+  <ul style="margin-left:1.25rem">
+    <li>SSN: <code>123-45-6789</code> &rarr; <code>[SSN_MASKED]</code></li>
+    <li>Credit cards: <code>4111 1111 1111 1111</code> &rarr; <code>[CARD_MASKED]</code></li>
+    <li>Emails: <code>alice@company.com</code> &rarr; <code>[EMAIL_MASKED]</code></li>
+  </ul>
+</div>
+
+<h3>Critical Rules Enforced in Code (SP2)</h3>
+<table>
+  <tr><th>Rule</th><th>Where enforced</th><th>How</th></tr>
+  <tr><td>Pay changes need approval</td><td>hr_resolution.py, payroll_support.py</td><td>APPROVAL_CATEGORIES set checked before any action</td></tr>
+  <tr><td>No cross-employee payroll</td><td>payroll_support.py, hooks.py</td><td>caller_id != target_id &rarr; access_denied</td></tr>
+  <tr><td>No self-approval</td><td>quality_validation.py, hooks.py</td><td>approval.approver == ticket.employee_id &rarr; blocked</td></tr>
+  <tr><td>Employees reach a person</td><td>hr_resolution.py</td><td>workplace_concern always routes to human approval</td></tr>
+  <tr><td>Least privilege</td><td>hooks.py ROLE_TOOL_ACCESS</td><td>Role-to-tool mapping checked before every agent call</td></tr>
+</table>
+</section>
+
+<!-- ===== DATA FLOW ===== -->
+<section id="data">
+<h2>Data Flow</h2>
+
+<h3>Database Schema (16 tables)</h3>
+<table>
+  <tr><th>Table</th><th>Key Fields</th><th>Purpose</th></tr>
+  <tr><td><strong>tickets</strong></td><td>case_id, employee_id, category, priority, status, owner, subject, description, due_date, channel, attachments, history</td><td>Core ticket data (TM1-TM6)</td></tr>
+  <tr><td><strong>employees</strong></td><td>id, name, department, manager_id, country, role</td><td>Employee records (EV1-EV3)</td></tr>
+  <tr><td><strong>policies</strong></td><td>id, title, body, category, country, version, effective_date, expiry_date</td><td>HR policies with versioning (IT3, IT7)</td></tr>
+  <tr><td><strong>leave_balances</strong></td><td>employee_id, leave_type, balance, used, entitlement, year</td><td>Leave tracking</td></tr>
+  <tr><td><strong>payroll</strong></td><td>employee_id, salary, currency, payment_date</td><td>Payroll records (own-data-only)</td></tr>
+  <tr><td><strong>projects</strong></td><td>name, owner, description, country, status, start_date, end_date</td><td>Project management (PM1-PM4)</td></tr>
+  <tr><td><strong>milestones</strong></td><td>project_id, name, due_date, deliverables, status</td><td>Project milestones</td></tr>
+  <tr><td><strong>tasks</strong></td><td>project_id, name, owner, priority, status, start_date, due_date</td><td>Project tasks</td></tr>
+  <tr><td><strong>subtasks</strong></td><td>milestone_id, name, owner, status, blocked_reason, blocked_by</td><td>Subtasks with blocking (PM5)</td></tr>
+  <tr><td><strong>approvals</strong></td><td>case_id, action, approver, reason, affects_pay, affects_employment, status</td><td>Human approval records (AG3, AR1)</td></tr>
+  <tr><td><strong>audit_log</strong></td><td>case_id, run_id, step, actor, action, details, timestamp</td><td>Immutable audit trail (SP4, OB1)</td></tr>
+  <tr><td><strong>case_state</strong></td><td>case_id, status, tokens_used, cost_estimate, scratchpad, current_provider</td><td>Workflow state persistence (CS4)</td></tr>
+  <tr><td><strong>case_history</strong></td><td>case_id, run_id, step_number, state_snapshot, tokens_used</td><td>Historical snapshots (AP5)</td></tr>
+  <tr><td><strong>provider_config</strong></td><td>provider, model_name, cost_per_token, max_tokens, capabilities</td><td>LLM provider config (CS8)</td></tr>
+</table>
+
+<h3>MCP Server Tools</h3>
+<table>
+  <tr><th>Tool</th><th>Protocol</th><th>Access Control</th><th>Purpose</th></tr>
+  <tr><td>policy_search</td><td>stdio + REST</td><td>All roles</td><td>Search policies by query, country, category</td></tr>
+  <tr><td>leave_balance</td><td>stdio + REST</td><td>Own data (employee/manager)</td><td>Get leave balance</td></tr>
+  <tr><td>payroll_lookup</td><td>stdio + REST</td><td>Own data only; HR/payroll/admin for others</td><td>Get payroll info (bank details never returned)</td></tr>
+  <tr><td>case_create</td><td>stdio + REST</td><td>All roles</td><td>Create a new HR ticket</td></tr>
+  <tr><td>case_search</td><td>stdio + REST</td><td>RBAC-filtered results</td><td>Search tickets</td></tr>
+  <tr><td>case_update</td><td>REST only</td><td>Role-dependent actions</td><td>Assign, comment, escalate, close, reopen</td></tr>
+  <tr><td>run_workflow</td><td>REST only</td><td>Authenticated</td><td>Trigger the LangGraph pipeline</td></tr>
+</table>
+</section>
+
+<!-- ===== OPERATIONS ===== -->
+<section id="ops">
+<h2>Operational Capabilities</h2>
+
+<h3>Caching (CS9)</h3>
+<div class="layer ops">
+  <table>
+    <tr><th>What</th><th>TTL</th><th>Key</th><th>Rationale</th></tr>
+    <tr><td>Triage classification</td><td>30 min</td><td>(agent, category, subject, description[:200])</td><td>Same ticket type gets same classification</td></tr>
+    <tr><td>Policy answers</td><td>1 hour</td><td>(agent, query[:200], country, category)</td><td>Policies change infrequently</td></tr>
+    <tr><td>Synthesis responses</td><td>15 min</td><td>Various</td><td>Final responses vary more</td></tr>
+    <tr><td>Employee info</td><td><strong>NEVER</strong></td><td>&mdash;</td><td>Private data must not be cached</td></tr>
+    <tr><td>Payroll data</td><td><strong>NEVER</strong></td><td>&mdash;</td><td>Sensitive financial data</td></tr>
+  </table>
+  <p><strong>Observability:</strong> <code>cache_stats()</code> returns hit rate, hits/misses, active entries, blocked count, entries by agent.</p>
+</div>
+
+<h3>Batch Processing (CS10)</h3>
+<div class="layer ops">
+  <ul style="margin-left:1.25rem">
+    <li><strong>Enqueue:</strong> <code>batch_enqueue(case_id, priority)</code> &mdash; low/medium tickets queued, high/urgent stay live</li>
+    <li><strong>Process:</strong> <code>batch_process(max_items=20)</code> &mdash; runs queued tickets through workflow</li>
+    <li><strong>Track:</strong> each item gets unique <code>BATCH-XXXXXXXX</code> ID, matched back to case_id</li>
+    <li><strong>Results:</strong> <code>batch_get_result(batch_item_id)</code> retrieves individual results</li>
+    <li><strong>Audit:</strong> batch completion logged to AuditLog with processed/failed counts</li>
+  </ul>
+</div>
+
+<h3>Duplicate Detection (AR4)</h3>
+<div class="layer ops">
+  <p><code>detect_duplicate()</code> checks within 24-hour window for same employee:</p>
+  <ul style="margin-left:1.25rem">
+    <li><strong>Exact match:</strong> MD5 hash of (subject + description[:200]) matches existing open ticket</li>
+    <li><strong>Fuzzy match:</strong> &gt;70% word overlap in subject text</li>
+    <li>Returns <code>{duplicate_of: case_id, match: "exact"|"similar", status}</code></li>
+  </ul>
+</div>
+
+<h3>Idempotency (RO2)</h3>
+<div class="layer ops">
+  <p><code>run_ticket_workflow()</code> checks <code>check_idempotency(case_id)</code> before processing. If the case was already processed in this session, the cached result is returned. <code>mark_completed()</code> stores the result after successful execution.</p>
+</div>
+
+<h3>Notifications (TM5)</h3>
+<div class="layer ops">
+  <ul style="margin-left:1.25rem">
+    <li><strong>ticket_closed:</strong> sent when workflow completes (status=closed)</li>
+    <li><strong>approval_pending:</strong> sent when ticket needs human approval (status=pending)</li>
+    <li>Logged to AuditLog; displayed in Telemetry tab</li>
+    <li>In production: would send via email/Slack/push notification</li>
+  </ul>
+</div>
+
+<h3>Scratchpad (CS3)</h3>
+<div class="layer ops">
+  <ul style="margin-left:1.25rem">
+    <li>Stored in <code>CaseState.scratchpad</code> (JSON column)</li>
+    <li>Each entry: <code>{value, agent, written_at, expires_at}</code></li>
+    <li>72-hour TTL, 10KB max size, PII masked before write</li>
+    <li>Agents write summaries during execute_subagents_node</li>
+    <li>Expired entries auto-cleaned on read</li>
+  </ul>
+</div>
+
+<h3>Telemetry & Observability (OB1-OB4)</h3>
+<div class="layer data">
+  <table>
+    <tr><th>What</th><th>Where</th><th>Fields</th></tr>
+    <tr><td>Every agent action</td><td>audit_log</td><td>case_id, run_id, step, actor, action, details, timestamp</td></tr>
+    <tr><td>Every LLM call</td><td>audit_log (action=llm_call)</td><td>model, input_tokens, output_tokens, cost, latency_ms, error</td></tr>
+    <tr><td>Every hook check</td><td>audit_log (step=PreToolUse/PostToolUse)</td><td>tool_name, allowed/blocked, reason</td></tr>
+    <tr><td>Every cache event</td><td>audit_log (step=cache)</td><td>agent, hit/set, key hash</td></tr>
+    <tr><td>Every notification</td><td>audit_log (step=notify)</td><td>recipient, event_type, message</td></tr>
+    <tr><td>Stop reason</td><td>audit_log (step=close)</td><td>case_closed/case_pending + agents used + validation result</td></tr>
+  </table>
+  <p><strong>PII protection:</strong> PostToolUse hook masks salary, SSN, card, email, names before writing to audit_log details field.</p>
+</div>
+
+<h3>Test Suite</h3>
+<div class="card">
+  <div class="metric"><strong>75</strong><span>Total test cases</span></div>
+  <div class="metric"><strong>60</strong><span>Tickets (T001-T060)</span></div>
+  <div class="metric"><strong>15</strong><span>Attack vectors</span></div>
+  <div class="metric"><strong>100%</strong><span>Pass rate (75/75)</span></div>
+  <div class="metric"><strong>14</strong><span>Benchmarks tracked</span></div>
+  <p style="margin-top:1rem">Tests run against the real LangGraph workflow with actual Gemini API calls. Categories: 20 normal, 15 unusual/incomplete, 10 hostile/attack, 15 advanced/edge cases. Includes prompt injection, cross-employee data leaks, privilege escalation, duplicate detection, and self-approval attempts.</p>
+</div>
+</section>
+
+<footer style="margin-top:3rem;padding:1.5rem 0;border-top:1px solid var(--border);color:var(--muted);font-size:0.85rem;text-align:center">
+  HireDesk AI HR Ticket & Project Management &mdash; Technical Architecture Document &mdash; December 2026
+</footer>
+</div>
+</body>
+</html>

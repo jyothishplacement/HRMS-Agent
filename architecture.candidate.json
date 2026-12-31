@@ -1,0 +1,186 @@
+{
+  "type": "architecture",
+  "title": "HireDesk AI Agent HR Ticket Management",
+  "meta": {
+    "output": "architecture.html",
+    "quality": "showcase",
+    "animation": "trace",
+    "context": "HireDesk capstone prototype with React UI"
+  },
+  "nodes": [
+    {
+      "id": "frontend",
+      "label": "React UI",
+      "type": "component",
+      "description": "8 filter tabs, role-based access, keyboard/screen reader support",
+      "icon": "ui",
+      "color": "rgb(59, 130, 246)"
+    },
+    {
+      "id": "mcp-server",
+      "label": "MCP Server",
+      "type": "service",
+      "description": "8 tools with sign-in, access checks, error handling",
+      "icon": "server",
+      "color": "rgb(236, 72, 153)"
+    },
+    {
+      "id": "workflow",
+      "label": "LangGraph Workflow",
+      "type": "process",
+      "description": "7-step deterministic pipeline (intake→classify→route→synthesize→approve→execute→close)",
+      "icon": "code",
+      "color": "rgb(34, 197, 94)"
+    },
+    {
+      "id": "case-lead",
+      "label": "Case Lead Agent",
+      "type": "agent",
+      "description": "Orchestrates workflow, routes to subagents, synthesizes results",
+      "icon": "bot",
+      "color": "rgb(245, 158, 11)"
+    },
+    {
+      "id": "policy-subagent",
+      "label": "Policy Subagent",
+      "type": "agent",
+      "description": "policy_search tool, cites approved policy sources",
+      "icon": "bot",
+      "color": "rgb(168, 85, 247)"
+    },
+    {
+      "id": "leave-subagent",
+      "label": "Leave Subagent",
+      "type": "agent",
+      "description": "leave_balance tool, checks entitlements and balances",
+      "icon": "bot",
+      "color": "rgb(236, 72, 153)"
+    },
+    {
+      "id": "payroll-subagent",
+      "label": "Payroll Subagent",
+      "type": "agent",
+      "description": "payroll_lookup tool, employee-only salary data",
+      "icon": "bot",
+      "color": "rgb(249, 115, 23)"
+    },
+    {
+      "id": "database",
+      "label": "Postgres Database",
+      "type": "storage",
+      "description": "Tickets, projects, tasks, approvals, audit logs, case state",
+      "icon": "database",
+      "color": "rgb(245, 158, 11)"
+    },
+    {
+      "id": "telemetry",
+      "label": "Telemetry Dashboard",
+      "type": "monitor",
+      "description": "Per-agent tokens, cost, response time, errors, stop reasons",
+      "icon": "monitor",
+      "color": "rgb(6, 214, 255)"
+    },
+    {
+      "id": "notifications",
+      "label": "Notification System",
+      "type": "service",
+      "description": "Status change alerts, approval reminders, missed due date warnings",
+      "icon": "message-circle",
+      "color": "rgb(251, 191, 36)"
+    }
+  ],
+  "edges": [
+    {
+      "source": "frontend",
+      "target": "mcp-server",
+      "label": "API calls, auth tokens",
+      "type": "connection"
+    },
+    {
+      "source": "mcp-server",
+      "target": "workflow",
+      "label": "case_create, case_update, case_get, search",
+      "type": "connection"
+    },
+    {
+      "source": "workflow",
+      "target": "case-lead",
+      "label": "orchestration",
+      "type": "connection"
+    },
+    {
+      "source": "case-lead",
+      "target": "policy-subagent",
+      "label": "policy_search when category=policy",
+      "type": "connection"
+    },
+    {
+      "source": "case-lead",
+      "target": "leave-subagent",
+      "label": "leave_balance when category=leave",
+      "type": "connection"
+    },
+    {
+      "source": "case-lead",
+      "target": "payroll-subagent",
+      "label": "payroll_lookup when category=salary",
+      "type": "connection"
+    },
+    {
+      "source": "case-lead",
+      "target": "database",
+      "label": "case_state, audit_log, ticket records",
+      "type": "connection"
+    },
+    {
+      "source": "case-lead",
+      "target": "telemetry",
+      "label": "tokens, cost, time, errors, stop reason",
+      "type": "connection"
+    },
+    {
+      "source": "case-lead",
+      "target": "notifications",
+      "label": "status changes, approval reminders",
+      "type": "connection"
+    },
+    {
+      "source": "policy-subagent",
+      "target": "database",
+      "label": "policy records",
+      "type": "connection"
+    },
+    {
+      "source": "leave-subagent",
+      "target": "database",
+      "label": "leave balance records",
+      "type": "connection"
+    },
+    {
+      "source": "payroll-subagent",
+      "target": "database",
+      "label": "salary records (employee-only)",
+      "type": "connection"
+    }
+  ],
+  "groups": [
+    {
+      "name": "frontend",
+      "nodes": ["frontend"]
+    },
+    {
+      "name": "agents",
+      "nodes": ["case-lead", "policy-subagent", "leave-subagent", "payroll-subagent"]
+    },
+    {
+      "name": "infrastructure",
+      "nodes": ["mcp-server", "database", "telemetry", "notifications"]
+    }
+  ],
+  "layouts": {
+    "frontend": "top",
+    "agents": "center-left",
+    "case-lead": "center",
+    "infrastructure": "bottom-right"
+  }
+}

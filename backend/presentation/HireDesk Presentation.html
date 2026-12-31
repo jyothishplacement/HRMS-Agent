@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HireDesk — AI-Powered HR Management System</title>
+<style>
+/*
+ * Perficient AI Academy — Slide Deck CSS
+ * Source of truth for all session presentations.
+ * Brand: Perficient 2026 Brand Standards
+ *
+ * To update all sessions: node build-slides.js
+ *
+ * COLOR SYSTEM (exact brand values)
+ *   #1B2227  Dark Primary   — body text, content titles
+ *   #FFFFFF  White          — backgrounds, text on dark
+ *   #075056  Dark Teal      — cover bg, logo on light, eyebrows
+ *   #71D8C5  Mint Teal      — highlights, bullet accents (decorative only)
+ *   #4AB3E9  Sky Blue       — info callouts, links
+ *   #324EB5  Royal Blue     — tertiary accent
+ *   #024879  Navy           — CTAs, note boxes
+ *   #DFE7ED  Gray           — borders, dividers
+ *   #F0F4F8  Light Gray     — card fills
+ *   #FE3A39  Alert Red      — warnings/errors only
+ */
+
+/* ── FONTS ────────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@400;700;900&display=swap');
+
+/* ── ROOT VARIABLES ───────────────────────────────────────────────────────── */
+:root {
+  --darkteal:  #075056;
+  --dark:      #1B2227;
+  --navy:      #024879;
+  --teal:      #71D8C5;
+  --sky:       #4AB3E9;
+  --royal:     #324EB5;
+  --white:     #FFFFFF;
+  --gray:      #DFE7ED;
+  --gray2:     #F0F4F8;
+  --alert:     #FE3A39;
+
+  /* Divider gradient — light blue wash */
+  --div-grad: linear-gradient(135deg, #EEF7FF 0%, #DEF0FF 55%, #B8D9F0 100%);
+
+  --font-head: 'Franklin Gothic Demi Cond', 'Franklin Gothic Medium Cond', 'Arial Black', Arial, sans-serif;
+  --font-body: Aptos, Inter, Lato, Calibri, 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace;
+
+  --slide-w: 1280px;
+  --slide-h: 720px;
+}
+
+/* ── RESET ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: #060a0e;
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+
+/* ── DECK ─────────────────────────────────────────────────────────────────── */
+#deck {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+#viewport {
+  position: relative;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  overflow: hidden;
+  transform-origin: center center;
+  border-radius: 2px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* ── SLIDE BASE ───────────────────────────────────────────────────────────── */
+.slide {
+  position: absolute; inset: 0;
+  width: var(--slide-w); height: var(--slide-h);
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  transform: translateX(48px);
+  background: var(--white);
+  overflow: hidden;
+}
+.slide.active  { opacity: 1; pointer-events: all; transform: translateX(0); }
+.slide.prev    { opacity: 0; transform: translateX(-48px); }
+
+/* Divider/thankyou: zoom in */
+.slide.divider,
+.slide.thankyou { transform: scale(0.96) translateY(12px); }
+.slide.divider.active,
+.slide.thankyou.active  { transform: scale(1) translateY(0); }
+.slide.divider.prev,
+.slide.thankyou.prev    { opacity: 0; transform: scale(1.04) translateY(-8px); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LOGO — Bottom-left on ALL slides (matches PPT template)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.logo {
+  position: absolute;
+  z-index: 10;
+  bottom: 26px;
+  left: 48px;
+}
+.logo svg {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+
+/* Default: dark teal on white/light slides */
+.logo svg { color: var(--darkteal); }
+
+/* White logo on dark/teal slides */
+.slide.cover       .logo svg,
+.slide.nextsession .logo svg,
+.slide.section-overview .logo svg { color: rgba(255,255,255,0.65); }
+
+/* Divider & Thank You: hide logo (PPT template omits it on these slides) */
+.slide.divider  .logo,
+.slide.thankyou .logo { display: none; }
+.callout-full .logo { bottom: 22px; left: 44px; }
+.callout-full .logo svg { color: rgba(255,255,255,0.5); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COVER SLIDE
+   Background: #075056 dark teal
+   Right: Isometric 3D box decorative SVG
+   Logo: bottom-left, white
+   Title: very large, white, Franklin Gothic
+   ═══════════════════════════════════════════════════════════════════════════ */
+.slide.cover {
+  background: var(--darkteal);
+  padding: 0;
+  flex-direction: row;
+}
+
+/* Left content area */
+.cover-content {
+  position: relative; z-index: 2;
+  width: 58%;
+  padding: 68px 72px;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+/* Session pill */
+.cover-content .pill {
+  display: inline-flex; align-items: center;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.9);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 5px 16px; border-radius: 100px;
+  margin-bottom: 36px;
+  width: fit-content;
+}
+
+.cover h1 {
+  font-family: var(--font-head);
+  font-size: 96px; font-weight: 900;
+  color: var(--white);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+}
+
+.cover .subtitle {
+  font-size: 16px; font-weight: 400;
+  color: rgba(255,255,255,0.6);
+  max-width: 460px; line-height: 1.65;
+  margin-bottom: 48px;
+}
+
+.cover-meta {
+  display: flex; gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  padding-top: 24px; width: fit-content;
+}
+
+.cover-meta-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding-right: 32px; margin-right: 32px;
+  border-right: 1px solid rgba(255,255,255,0.15);
+}
+.cover-meta-item:last-child { border-right: none; margin-right: 0; }
+
+.cover-meta-item .m-label {
+  font-size: 10px; font-weight: 700;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 2.5px; text-transform: uppercase;
+}
+.cover-meta-item .m-value {
+  font-size: 14px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+}
+
+/* Right: Isometric 3D box decoration */
+.cover-graphic {
+  position: absolute;
+  right: 0; top: 0;
+  width: 44%; height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Brand header above title — shows the Perficient logo+wordmark (matches PPT) */
+.cover-brand {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 16px;
+}
+.cover-brand svg {
+  height: 36px;
+  width: auto;
+  color: var(--white);
+}
+
+/* Legacy cover-bg and cover-dots (kept for backward compat, hidden) */
+.cover-bg, .cover-dots { display: none; }
+.cover-rule { display: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SLIDE HEADER — content slides
+   Eyebrow: small ALL CAPS dark teal
+   Title: large ALL CAPS dark, no colored rule
+   ═══════════════════════════════════════════════════════════════════════════ */
+.s-header {
+  padding: 40px 64px 0;
+  flex-shrink: 0;
+}
+
+.s-header .eyebrow {
+  font-family: var(--font-body);
+  font-size: 11.5px; font-weight: 700;
+  color: var(--dark);
+  letter-spacing: 2.5px; text-transform: uppercase;
+  margin-bottom: 8px;
+  display: none;
+}
+.s-header .eyebrow.visible { display: block; }
+
+.s-header h2 {
+  font-family: var(--font-head);
+  font-size: 56px; font-weight: 900;
+  color: var(--dark);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+}
+
+/* Rule — hidden by default (PPT has no visible rule) */
+.s-rule {
+  height: 0;
+  margin: 8px 64px 0;
+  flex-shrink: 0;
+}
+
+.s-body {
+  flex: 1;
+  padding: 20px 64px 52px;
+  display: flex; flex-direction: column;
+  justify-content: center;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AGENDA — White bg with ghost watermark, table-style list
+   ═══════════════════════════════════════════════════════════════════════════ */
+.slide.agenda-slide {
+  position: relative;
+}
+
+/* Ghost "AGENDA" watermark */
+.slide.agenda-slide::before {
+  content: 'AGENDA';
+  position: absolute;
+  font-family: var(--font-head);
+  font-size: 220px; font-weight: 900;
+  color: rgba(7,80,86,0.04);
+  text-transform: uppercase;
+  letter-spacing: -8px;
+  bottom: -20px; right: 40px;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  z-index: 0;
+}
+
+/* 3-card agenda grid */
+.agenda-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; height: 100%;
+  position: relative; z-index: 1;
+}
+
+.agenda-card {
+  background: var(--white);
+  border-radius: 6px;
+  padding: 24px 24px;
+  display: flex; flex-direction: column; gap: 0;
+  border: 1px solid var(--gray);
+  border-top: 4px solid var(--darkteal);
+  height: 100%;
+  box-shadow: 0 2px 8px rgba(27,34,39,0.05);
+}
+
+.agenda-card .part-label {
+  font-size: 10px; font-weight: 700;
+  color: var(--darkteal); letter-spacing: 2.5px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.agenda-card h3 {
+  font-family: var(--font-head);
+  font-size: 22px; font-weight: 700;
+  color: var(--dark); line-height: 1.15;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.agenda-card .part-time {
+  font-size: 12px; color: #6B7280; font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.agenda-card ul {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 8px;
+  flex: 1;
+}
+
+.agenda-card ul li {
+  font-size: 17px; color: #374151; line-height: 1.45;
+  padding-left: 16px; position: relative;
+}
+.agenda-card ul li::before {
+  content: ''; position: absolute; left: 0; top: 8px;
+  width: 5px; height: 5px;
+  background: var(--darkteal);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   1-COL BULLETS — Square markers
+   ═══════════════════════════════════════════════════════════════════════════ */
+.bullets { display: flex; flex-direction: column; gap: 12px; }
+
+.bullet-item {
+  display: flex; align-items: flex-start; gap: 18px;
+  font-size: 24px; color: var(--dark); line-height: 1.5;
+}
+
+.bullet-dot {
+  flex-shrink: 0;
+  width: 8px; height: 8px;
+  background: var(--darkteal);
+  margin-top: 10px;
+  /* Square, not round */
+}
+
+.bullet-item strong { color: var(--dark); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--font-mono);
+  font-size: 0.84em; background: var(--gray2);
+  color: var(--navy); padding: 2px 7px;
+  border-radius: 3px; font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   2-COL LAYOUT
+   ═══════════════════════════════════════════════════════════════════════════ */
+.two-col {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 24px; height: 100%;
+}
+
+.col-block {
+  border-radius: 6px; padding: 24px 28px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.col-block.left {
+  background: var(--gray2);
+  border: 1px solid var(--gray);
+}
+.col-block.right {
+  background: rgba(7,80,86,0.04);
+  border: 1px solid rgba(7,80,86,0.15);
+}
+
+.col-block h3 {
+  font-family: var(--font-head);
+  font-size: 20px; font-weight: 700;
+  text-transform: uppercase;
+  padding-bottom: 12px;
+  border-bottom: 2px solid;
+  line-height: 1.2;
+}
+.col-block.left  h3 { color: var(--dark);    border-color: var(--gray); }
+.col-block.right h3 { color: var(--darkteal); border-color: rgba(7,80,86,0.2); }
+
+.col-block ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.col-block ul li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 18px; color: var(--dark); line-height: 1.5;
+}
+.col-block ul li::before {
+  content: ''; flex-shrink: 0;
+  width: 6px; height: 6px;
+  margin-top: 7px;
+}
+.col-block.left  ul li::before { background: #9CA3AF; }
+.col-block.right ul li::before { background: var(--darkteal); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   3-COL LAYOUT
+   ═══════════════════════════════════════════════════════════════════════════ */
+.three-col {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; height: 100%;
+}
+
+.col-block.accent {
+  background: rgba(7,80,86,0.05);
+  border: 1px solid rgba(7,80,86,0.15);
+}
+.col-block.accent h3 { color: var(--darkteal); border-color: rgba(7,80,86,0.2); }
+.col-block.accent ul li::before { background: var(--sky); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STATS / KPI
+   ═══════════════════════════════════════════════════════════════════════════ */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 24px; width: 100%; align-items: stretch;
+}
+.stats-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.stats-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+.stat-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 6px;
+  padding: 28px 16px;
+  border-radius: 6px;
+  background: var(--white);
+  border: 1.5px solid var(--gray);
+  position: relative; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(27,34,39,0.05);
+}
+.stat-item::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 4px; background: var(--darkteal);
+  border-radius: 6px 6px 0 0;
+}
+.stat-item.teal::before       { background: var(--teal); }
+.stat-item.lightblue::before  { background: var(--sky); }
+.stat-item.deepblue::before   { background: var(--royal); }
+
+.stat-number {
+  font-family: var(--font-head);
+  font-size: 64px; font-weight: 800;
+  color: var(--darkteal); line-height: 1;
+  letter-spacing: -2px;
+}
+.stat-label {
+  font-size: 12px; font-weight: 700;
+  color: var(--dark); text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.stat-sub {
+  font-size: 12px; color: #6B7280; font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ICON GRID
+   ═══════════════════════════════════════════════════════════════════════════ */
+.icon-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 20px; width: 100%;
+}
+.icon-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.icon-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+.icon-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 22px; border-radius: 6px;
+  background: var(--gray2);
+  border: 1px solid var(--gray);
+}
+.icon-item .icon-emoji { font-size: 32px; line-height: 1; }
+.icon-item h4 {
+  font-family: var(--font-head);
+  font-size: 17px; font-weight: 700;
+  text-transform: uppercase;
+  color: var(--dark); line-height: 1.2;
+}
+.icon-item p { font-size: 16px; color: #4B5563; line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SECTION OVERVIEW SLIDE
+   ═══════════════════════════════════════════════════════════════════════════ */
+.slide.section-overview {
+  background: var(--darkteal);
+  padding: 0;
+  flex-direction: row;
+}
+
+.so-left {
+  width: 35%;
+  background: rgba(0,0,0,0.18);
+  display: flex; flex-direction: column;
+  justify-content: center;
+  padding: 56px 44px;
+  position: relative;
+  flex-shrink: 0;
+}
+.so-left::after {
+  content: '';
+  position: absolute; right: 0; top: 10%; bottom: 10%;
+  width: 1px; background: rgba(255,255,255,0.1);
+}
+
+.so-section-num {
+  font-family: var(--font-head);
+  font-size: 96px; font-weight: 900;
+  color: rgba(255,255,255,0.07);
+  line-height: 1; letter-spacing: -4px;
+  margin-bottom: -12px;
+  position: relative; left: -3px;
+}
+
+.so-pill {
+  display: inline-flex; align-items: center;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: rgba(255,255,255,0.85);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 100px;
+  margin-bottom: 16px; width: fit-content;
+}
+
+.so-left h2 {
+  font-family: var(--font-head);
+  font-size: 40px; font-weight: 900;
+  color: var(--white); line-height: 1.1;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.so-left p { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+
+.so-center, .so-right {
+  flex: 1;
+  padding: 52px 36px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.so-center { border-right: 1px solid rgba(255,255,255,0.1); }
+
+.so-panel-label {
+  font-size: 10px; font-weight: 700;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 2.5px; text-transform: uppercase;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.so-center ul, .so-right ul {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 12px;
+  flex: 1;
+}
+.so-center ul li, .so-right ul li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 17px; color: rgba(255,255,255,0.72); line-height: 1.5;
+}
+.so-center ul li::before {
+  content: ''; flex-shrink: 0;
+  width: 6px; height: 6px;
+  background: var(--sky); margin-top: 6px;
+}
+.so-right ul li::before {
+  content: ''; flex-shrink: 0;
+  width: 6px; height: 6px;
+  background: var(--teal); margin-top: 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CODE / DEMO BLOCK
+   ═══════════════════════════════════════════════════════════════════════════ */
+.demo-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--darkteal); color: var(--white);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 100px;
+  margin-bottom: 12px; align-self: flex-start;
+}
+
+.code-block {
+  background: #0d1117; border-radius: 8px;
+  padding: 26px 30px; flex: 1; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+}
+.code-block::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--darkteal);
+  border-radius: 2px 0 0 2px;
+}
+.code-block pre {
+  font-family: var(--font-mono);
+  font-size: 14px; line-height: 1.75;
+  color: #e6edf3; white-space: pre; overflow: hidden;
+}
+.code-block pre .c  { color: #8b949e; }
+.code-block pre .k  { color: #79c0ff; }
+.code-block pre .s  { color: #a5d6ff; }
+.code-block pre .fn { color: #d2a8ff; }
+.code-block pre .n  { color: #79c0ff; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CALLOUT / QUOTE — full-bleed dark teal
+   ═══════════════════════════════════════════════════════════════════════════ */
+.callout-full {
+  position: absolute; inset: 0;
+  background: var(--darkteal);
+  display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center;
+  padding: 72px 88px;
+  z-index: 1;
+}
+.callout-full::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 40%; height: 100%;
+  background: rgba(0,0,0,0.1);
+  pointer-events: none;
+}
+/* Diamond line art overlay on callout */
+.callout-full::after {
+  content: '';
+  position: absolute; right: -10%; top: -40%; bottom: -40%;
+  width: 55%;
+  background-image:
+    repeating-linear-gradient(
+      -30deg,
+      transparent 0px, transparent 108px,
+      rgba(255,255,255,0.06) 108px, rgba(255,255,255,0.06) 110px
+    ),
+    repeating-linear-gradient(
+      30deg,
+      transparent 0px, transparent 108px,
+      rgba(255,255,255,0.06) 108px, rgba(255,255,255,0.06) 110px
+    );
+  pointer-events: none;
+}
+
+.callout-full .c-eyebrow {
+  font-size: 11px; font-weight: 700;
+  color: rgba(255,255,255,0.55); letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex; align-items: center; gap: 10px;
+  position: relative; z-index: 2;
+}
+.callout-full .c-eyebrow::before {
+  content: '';
+  width: 32px; height: 2px; background: rgba(255,255,255,0.4);
+}
+.callout-full blockquote {
+  font-family: var(--font-head);
+  font-size: 52px; font-weight: 900;
+  color: var(--white); line-height: 1.12;
+  max-width: 820px; margin-bottom: 28px;
+  font-style: normal; position: relative; z-index: 2;
+  text-transform: uppercase;
+}
+.callout-full .c-attr {
+  font-size: 14px; color: rgba(255,255,255,0.4);
+  position: relative; z-index: 2;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIVIDER SLIDE
+   Background: light blue gradient (matches PPT "Divider 2 - Line Art")
+   Left: dark title, eyebrow
+   Right: white diamond/isometric line art SVG
+   ═══════════════════════════════════════════════════════════════════════════ */
+.slide.divider {
+  background: var(--div-grad);
+  padding: 0;
+}
+
+/* Left content */
+.divider-inner {
+  position: relative; z-index: 2;
+  padding: 0 80px;
+  display: flex; flex-direction: column;
+  justify-content: center; height: 100%;
+  width: 56%;
+}
+
+.divider-eyebrow {
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 700;
+  color: var(--dark); letter-spacing: 2.5px; text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+/* Legacy divider-line kept for backward compat */
+.divider-line { display: none; }
+
+.slide.divider h2 {
+  font-family: var(--font-head);
+  font-size: 80px; font-weight: 900;
+  color: var(--dark);
+  line-height: 0.93;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+}
+
+.slide.divider .div-sub {
+  font-size: 16px; color: rgba(27,34,39,0.55);
+  max-width: 420px; line-height: 1.65;
+}
+
+/* Right: white isometric line art — wide-spaced diagonal grid (matches PPT) */
+.divider-grid {
+  position: absolute;
+  left: 30%; top: 0;
+  width: 75%; height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Primary lines: ~-30 degrees (top-right to bottom-left) */
+.divider-grid::before {
+  content: '';
+  position: absolute;
+  top: -40%; left: -20%; right: -20%; bottom: -40%;
+  background-image:
+    repeating-linear-gradient(
+      -30deg,
+      transparent 0px,
+      transparent 108px,
+      rgba(255,255,255,0.85) 108px,
+      rgba(255,255,255,0.85) 110px
+    );
+}
+
+/* Secondary lines: ~+30 degrees (top-left to bottom-right) — diamond crosshatch */
+.divider-grid::after {
+  content: '';
+  position: absolute;
+  top: -40%; left: -20%; right: -20%; bottom: -40%;
+  background-image:
+    repeating-linear-gradient(
+      30deg,
+      transparent 0px,
+      transparent 108px,
+      rgba(255,255,255,0.85) 108px,
+      rgba(255,255,255,0.85) 110px
+    );
+}
+
+/* Background large number — subtle */
+.divider-bg-num {
+  position: absolute; left: 80px; bottom: 28px;
+  font-family: var(--font-head);
+  font-size: 140px; font-weight: 900;
+  color: rgba(7,80,86,0.08);
+  line-height: 1; letter-spacing: -4px;
+  pointer-events: none; user-select: none;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WHAT'S NEXT / TEASER
+   Uses dark teal background to match cover
+   ═══════════════════════════════════════════════════════════════════════════ */
+.slide.nextsession {
+  background: var(--darkteal);
+  padding: 0;
+  overflow: hidden;
+}
+
+.ns-bg {
+  position: absolute; inset: 0; overflow: hidden;
+}
+.ns-bg::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 50%; height: 100%;
+  background: rgba(0,0,0,0.18);
+}
+.ns-bg::after {
+  content: '';
+  position: absolute; right: -10%; top: -40%; bottom: -40%;
+  width: 55%;
+  background-image:
+    repeating-linear-gradient(
+      -30deg,
+      transparent 0px, transparent 108px,
+      rgba(255,255,255,0.05) 108px, rgba(255,255,255,0.05) 110px
+    ),
+    repeating-linear-gradient(
+      30deg,
+      transparent 0px, transparent 108px,
+      rgba(255,255,255,0.05) 108px, rgba(255,255,255,0.05) 110px
+    );
+}
+
+.ns-left {
+  position: absolute; left: 0; top: 0;
+  width: 50%; height: 100%;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  padding: 64px 48px 64px 72px;
+  z-index: 2;
+}
+
+.ns-eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.ns-eyebrow::before {
+  content: '';
+  width: 24px; height: 2px;
+  background: rgba(255,255,255,0.5);
+}
+.ns-eyebrow span {
+  font-size: 11px; font-weight: 700;
+  color: rgba(255,255,255,0.6); letter-spacing: 3px; text-transform: uppercase;
+}
+
+.ns-session-num {
+  font-family: var(--font-head);
+  font-size: 96px; font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1; letter-spacing: -4px;
+  margin-bottom: -16px;
+  position: relative; left: -4px;
+}
+
+.ns-title {
+  font-family: var(--font-head);
+  font-size: 48px; font-weight: 900;
+  color: var(--white);
+  line-height: 1.0; margin-bottom: 28px;
+  text-transform: uppercase;
+}
+
+.ns-hooks { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.ns-hooks li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 18px; color: rgba(255,255,255,0.65);
+  line-height: 1.5;
+}
+.ns-hooks li::before {
+  content: '→';
+  color: rgba(255,255,255,0.5); font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+.ns-right {
+  position: absolute; right: 0; top: 0;
+  width: 50%; height: 100%;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  padding: 64px 72px 64px 48px;
+  z-index: 2;
+}
+
+.ns-cliffhanger {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-left: 3px solid rgba(255,255,255,0.4);
+  border-radius: 6px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.ns-cliffhanger .ch-label {
+  font-size: 10px; font-weight: 700;
+  color: rgba(255,255,255,0.5); letter-spacing: 2.5px; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.ns-cliffhanger p {
+  font-family: var(--font-head);
+  font-size: 22px; font-weight: 600;
+  color: var(--white); line-height: 1.38;
+  font-style: italic;
+}
+
+.ns-preview-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.7);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 6px 16px; border-radius: 100px;
+  margin-top: 8px; align-self: flex-start;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THANK YOU / CLOSING SLIDE
+   Background: same light blue gradient as divider
+   ═══════════════════════════════════════════════════════════════════════════ */
+.slide.thankyou {
+  background: var(--div-grad);
+  padding: 0;
+}
+
+.ty-bg {
+  position: absolute; inset: 0; overflow: hidden;
+  pointer-events: none;
+}
+/* Isometric line art — same as divider, centered-to-right */
+.ty-bg::before {
+  content: '';
+  position: absolute;
+  left: 25%; top: -40%; right: -20%; bottom: -40%;
+  background-image:
+    repeating-linear-gradient(
+      -30deg,
+      transparent 0px, transparent 108px,
+      rgba(255,255,255,0.85) 108px, rgba(255,255,255,0.85) 110px
+    ),
+    repeating-linear-gradient(
+      30deg,
+      transparent 0px, transparent 108px,
+      rgba(255,255,255,0.85) 108px, rgba(255,255,255,0.85) 110px
+    );
+}
+.ty-bg::after { display: none; }
+
+.ty-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center;
+  height: 100%; padding: 72px 80px;
+  text-align: left; gap: 0;
+  width: 58%;
+}
+
+.ty-icon {
+  width: 56px; height: 56px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 28px;
+  background: rgba(7,80,86,0.1);
+}
+
+.ty-content h2 {
+  font-family: var(--font-head);
+  font-size: 80px; font-weight: 900;
+  color: var(--dark); line-height: 0.93;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+}
+
+.ty-content .ty-sub {
+  font-size: 16px; color: rgba(27,34,39,0.55);
+  max-width: 380px; line-height: 1.7; margin-bottom: 48px;
+}
+
+.ty-meta {
+  display: flex; gap: 0;
+  border-top: 1px solid rgba(27,34,39,0.12);
+  padding-top: 24px;
+}
+
+.ty-meta-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 0 28px;
+  border-right: 1px solid rgba(27,34,39,0.12);
+}
+.ty-meta-item:first-child { padding-left: 0; }
+.ty-meta-item:last-child { border-right: none; }
+
+.ty-meta-item .t-label {
+  font-size: 10px; font-weight: 700;
+  color: var(--darkteal); letter-spacing: 2.5px; text-transform: uppercase;
+}
+.ty-meta-item .t-value {
+  font-size: 13.5px; color: var(--dark); font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABLE — for structured data slides
+   Header: darkteal bg, white ALL CAPS text
+   Cells: white bg, small square bullet
+   ═══════════════════════════════════════════════════════════════════════════ */
+.data-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 18px;
+}
+.data-table th {
+  background: var(--darkteal);
+  color: var(--white);
+  font-family: var(--font-head);
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  padding: 12px 16px;
+  text-align: left;
+  border: none;
+}
+.data-table td {
+  background: var(--white);
+  color: var(--dark);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--gray);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:nth-child(even) td { background: var(--gray2); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ALERT / WARNING BOXES
+   ═══════════════════════════════════════════════════════════════════════════ */
+.alert-box {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px 20px; border-radius: 6px;
+  border-left: 4px solid var(--alert);
+  background: rgba(254,58,57,0.05);
+  margin-top: 16px;
+}
+.alert-box.info    { border-left-color: var(--sky);    background: rgba(74,179,233,0.06); }
+.alert-box.success { border-left-color: var(--darkteal); background: rgba(7,80,86,0.05); }
+.alert-box p { font-size: 18px; color: var(--dark); line-height: 1.55; }
+
+/* NOTE box */
+.note-box {
+  background: rgba(7,80,86,0.04);
+  border: 1px solid rgba(7,80,86,0.12);
+  border-left: 3px solid var(--darkteal);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-top: 16px;
+}
+.note-box p { font-size: 18px; color: var(--dark); line-height: 1.55; }
+.note-box strong { color: var(--darkteal); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ROADMAP GRID — 8-session journey / pathway overview
+   4×2 card grid with active session highlight
+   ═══════════════════════════════════════════════════════════════════════════ */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  height: 100%;
+  align-content: center;
+}
+
+.roadmap-card {
+  background: var(--white);
+  border: 1.5px solid var(--gray);
+  border-radius: 6px;
+  padding: 16px 18px;
+  display: flex; flex-direction: column;
+  gap: 4px;
+  position: relative;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.roadmap-card:hover {
+  border-color: rgba(7,80,86,0.3);
+  box-shadow: 0 2px 10px rgba(27,34,39,0.08);
+}
+
+/* Active session highlight */
+.roadmap-card.active-session {
+  border-color: var(--darkteal);
+  border-width: 2px;
+  background: rgba(7,80,86,0.04);
+  box-shadow: 0 2px 12px rgba(7,80,86,0.12);
+}
+
+.roadmap-card .s-num {
+  font-size: 10px; font-weight: 700;
+  color: var(--darkteal);
+  letter-spacing: 2px; text-transform: uppercase;
+}
+
+.roadmap-card h4 {
+  font-family: var(--font-head);
+  font-size: 16px; font-weight: 700;
+  color: var(--dark);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.roadmap-card .s-section {
+  font-size: 12px; color: #6B7280;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.roadmap-card .s-badge {
+  display: inline-block;
+  background: var(--darkteal);
+  color: var(--white);
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 100px;
+  margin-top: 6px; width: fit-content;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOOL CARDS GRID — tool ecosystem / technology overview
+   2×3 or 3×2 card layout with icon, description, and session tags
+   ═══════════════════════════════════════════════════════════════════════════ */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  height: 100%;
+  align-content: center;
+}
+
+.tool-card {
+  background: var(--white);
+  border: 1.5px solid var(--gray);
+  border-radius: 6px;
+  padding: 20px;
+  display: flex; flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.tool-card:hover {
+  border-color: rgba(7,80,86,0.25);
+  box-shadow: 0 2px 10px rgba(27,34,39,0.08);
+}
+
+.tool-card .t-icon {
+  font-size: 28px; line-height: 1;
+  margin-bottom: 4px;
+}
+
+.tool-card h4 {
+  font-family: var(--font-head);
+  font-size: 17px; font-weight: 700;
+  color: var(--dark);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.tool-card p {
+  font-size: 16px; color: #4B5563;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.tool-card .t-tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 600;
+  color: var(--darkteal);
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 4px;
+  background: rgba(7,80,86,0.06);
+  width: fit-content;
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPLETION BANNER — session-08 capstone / milestone
+   ═══════════════════════════════════════════════════════════════════════════ */
+.completion-banner {
+  background: rgba(7,80,86,0.06);
+  border: 1.5px solid rgba(7,80,86,0.15);
+  border-radius: 8px;
+  padding: 20px 28px;
+  text-align: center;
+  margin-top: 20px;
+}
+.completion-banner .cb-label {
+  font-family: var(--font-head);
+  font-size: 16px; font-weight: 700;
+  color: var(--darkteal);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.completion-banner .cb-text {
+  font-size: 13px; color: #6B7280;
+  line-height: 1.5;
+}
+
+/* Checkmark for completed roadmap items */
+.roadmap-card.done {
+  opacity: 0.6;
+}
+.roadmap-card.done::after {
+  content: '✓';
+  position: absolute; top: 8px; right: 10px;
+  font-size: 14px; font-weight: 700;
+  color: var(--darkteal);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROGRESS BAR & UI CHROME
+   ═══════════════════════════════════════════════════════════════════════════ */
+#progress {
+  position: fixed; bottom: 0; left: 0;
+  height: 2px; background: var(--darkteal);
+  transition: width 0.35s ease; z-index: 100;
+}
+
+#counter {
+  position: fixed; bottom: 10px; right: 24px;
+  font-size: 11px; color: rgba(255,255,255,0.22);
+  letter-spacing: 1px; z-index: 100; pointer-events: none;
+  font-family: var(--font-body);
+}
+
+#dots {
+  position: fixed; right: 14px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 7px;
+  z-index: 100;
+}
+.dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.dot.active { background: var(--darkteal); transform: scale(1.5); }
+
+#hint {
+  position: fixed; bottom: 10px; right: 14px;
+  font-size: 10px; color: rgba(255,255,255,0.16);
+  z-index: 100; pointer-events: none;
+  font-family: var(--font-body);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRINT / PDF EXPORT
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media print {
+  html, body { background: white; overflow: visible; }
+  #deck { position: static; }
+  #viewport { transform: none !important; box-shadow: none; }
+  .slide {
+    position: relative; opacity: 1; transform: none;
+    pointer-events: all; page-break-after: always;
+    width: 100%; height: 560px;
+  }
+  #progress, #counter, #dots, #hint { display: none; }
+}
+
+/* ── QUIZ SLIDE ──────────────────────────────────────────────────────────── */
+.quiz-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; height: 100%;
+}
+.quiz-col {
+  background: var(--white); border: 1px solid var(--gray);
+  border-top: 4px solid var(--darkteal);
+  border-radius: 6px; padding: 22px 24px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 2px 8px rgba(27,34,39,0.05);
+}
+.quiz-col .q-num {
+  font-size: 10px; font-weight: 700; color: var(--darkteal);
+  letter-spacing: 2.5px; text-transform: uppercase;
+}
+.quiz-col .q-text {
+  font-family: var(--font-head);
+  font-size: 19px; font-weight: 700; color: var(--dark);
+  line-height: 1.25; text-transform: none;
+}
+.quiz-col ol {
+  list-style: none; counter-reset: opt;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.quiz-col ol li {
+  counter-increment: opt;
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 15px; color: var(--dark); line-height: 1.45;
+  padding: 8px 12px;
+  background: var(--gray2); border-radius: 4px;
+  border-left: 3px solid transparent;
+}
+.quiz-col ol li::before {
+  content: counter(opt, upper-alpha);
+  flex-shrink: 0; width: 22px; height: 22px;
+  background: var(--darkteal); color: var(--white);
+  border-radius: 3px;
+  font-family: var(--font-head); font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.quiz-col ol li code {
+  font-family: var(--font-mono); font-size: 0.86em;
+  background: var(--white); color: var(--navy);
+  padding: 1px 5px; border-radius: 3px;
+}
+
+/* ── SOLO QUIZ (one question per slide, large) ───────────────────────── */
+.quiz-solo {
+  max-width: 880px; margin: 0 auto;
+  background: var(--white); border: 1px solid var(--gray);
+  border-top: 6px solid var(--darkteal);
+  border-radius: 8px;
+  padding: 26px 44px 28px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 4px 14px rgba(27,34,39,0.06);
+}
+.quiz-solo .q-num {
+  font-size: 11px; font-weight: 700; color: var(--darkteal);
+  letter-spacing: 2.8px; text-transform: uppercase;
+}
+.quiz-solo .q-text {
+  font-family: var(--font-head);
+  font-size: 26px; font-weight: 700; color: var(--dark);
+  line-height: 1.22; text-transform: none;
+}
+.quiz-solo ol {
+  list-style: none; counter-reset: opt;
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: 4px;
+}
+.quiz-solo ol li {
+  counter-increment: opt;
+  display: flex; align-items: flex-start; gap: 14px;
+  font-size: 17px; color: var(--dark); line-height: 1.35;
+  padding: 10px 16px;
+  background: var(--gray2); border-radius: 6px;
+}
+.quiz-solo ol li::before {
+  content: counter(opt, upper-alpha);
+  flex-shrink: 0; width: 30px; height: 30px;
+  background: var(--darkteal); color: var(--white);
+  border-radius: 4px;
+  font-family: var(--font-head); font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.quiz-solo ol li code {
+  font-family: var(--font-mono); font-size: 0.9em;
+  background: var(--white); color: var(--navy);
+  padding: 2px 7px; border-radius: 3px;
+}
+.quiz-solo .q-hint {
+  font-size: 14px; color: #6B7280;
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 4px;
+}
+.quiz-solo .q-hint::before {
+  content: '💬'; font-size: 18px;
+}
+
+
+/* ── HireDesk additions (base template above is unchanged) ── */
+.logo svg{height:26px}
+.cover .cover-content{width:62%}
+.cover .subtitle{max-width:560px;color:rgba(255,255,255,.72)}
+.cover .subtitle strong{display:block;font-size:24px;color:#fff;margin-bottom:8px}
+.s-header{padding-top:32px}
+.s-header h2{font-size:46px;line-height:1}
+.s-sub{font-size:16px;color:var(--darkteal);margin-top:6px;font-weight:600}
+.s-body{padding:18px 64px 68px;min-height:0}
+code{font-family:var(--font-mono);font-size:.86em;color:var(--navy);background:var(--gray2);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.agenda-grid ul li{font-size:18px}
+.agenda-card h3{margin-bottom:0}.agenda-card .part-time{margin-bottom:14px}
+.agenda-card ul{gap:14px}
+.stack{height:100%}
+.icon-item{border-top:4px solid var(--darkteal)}
+.icon-item h4{font-size:20px;margin-bottom:6px}
+.icon-item ul,.tool-card ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.icon-item li{font-size:17px;color:#374151;line-height:1.4;padding-left:14px;position:relative}
+.icon-item li::before,.tool-card li::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;background:var(--darkteal)}
+.tools-grid.agents{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:14px}
+.tool-card{padding:14px 16px;border-top:4px solid var(--darkteal)}
+.tool-card .t-tag{margin:0}
+.tool-card h4{font-size:16px}
+.tool-card ul{gap:5px}
+.tool-card li{font-size:14px;color:#374151;line-height:1.35;padding-left:12px;position:relative}
+.arch .s-body{gap:7px;justify-content:flex-start;padding-top:10px}
+.layer{display:flex;align-items:center;gap:10px;background:var(--gray2);border-radius:6px;padding:7px 12px;flex:1}
+.layer-label{width:84px;flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--darkteal)}
+.nodes{flex:1;display:flex;gap:10px;align-items:stretch}
+.node{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#fff;border:2.5px solid;border-radius:8px;padding:5px 4px;line-height:1.2;min-height:46px}
+.node b{font-size:13.5px}.node small{font-size:11.5px;color:#4B5563}
+.flow .nodes{gap:4px}.arr{align-self:center;font-style:normal;color:#6B7280}
+.hook{align-self:center;font-size:10px;font-weight:700;color:#FE3A39;text-align:center;text-transform:uppercase}
+.llm{border-color:#4AB3E9}.rule{border-color:#B6C2CC}.dyn{border-color:#E0B000}.sec{border-color:#FE3A39}.ok{border-color:#2BB39A}.mcp{border-color:#324EB5}.warn{border-color:#E8830C}
+.legend{display:flex;gap:22px;font-size:12px;color:#4B5563}
+.legend span::before{content:'';display:inline-block;width:11px;height:11px;border:2.5px solid;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.legend span{border:0}.legend .llm::before{border-color:#4AB3E9}.legend .rule::before{border-color:#B6C2CC}.legend .dyn::before{border-color:#E0B000}.legend .sec::before{border-color:#FE3A39}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.steps{list-style:none;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:12px;font-size:17px;line-height:1.4;color:var(--dark)}
+.steps em{flex-shrink:0;width:26px;height:26px;border-radius:4px;background:var(--darkteal);color:#fff;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.data-table{table-layout:fixed;font-size:16px}
+.data-table th{padding:9px 14px}.data-table td{padding:9px 14px}
+.data-table.compact{font-size:14.5px}.data-table.compact td{padding:7px 14px;line-height:1.35}
+.data-table.keyed td:first-child,.data-table:not(.keyed) td:first-child{font-weight:700;color:var(--darkteal)}
+.data-table code{font-size:.84em}
+.note-box,.alert-box{margin-top:12px;padding:11px 18px}
+.note-box p,.alert-box p{font-size:15px}
+.quad{grid-template-rows:auto auto;gap:14px;height:auto}
+.quad .col-block{padding:14px 20px;gap:9px}
+.quad h3{font-size:18px;padding-bottom:7px}
+.quad ul{gap:6px}.quad li{font-size:14.5px!important}
+.two-col .hk span,.comm .hk span{display:block}
+.two-col>.col-block{gap:10px}
+.hk b{display:block;font-size:16px;line-height:1.35}.hk span{font-size:14.5px;color:#374151;line-height:1.4;padding-left:16px}
+.two-col.short{height:auto;gap:16px}
+.two-col.short .col-block,.why{padding:14px 22px;gap:9px}
+.two-col.short h3,.why h3{font-size:18px;padding-bottom:7px}
+.two-col.short ul,.why ul{gap:4px}
+.two-col.short li,.why li{font-size:15.5px!important}
+.why{margin-top:14px}
+.three-col{gap:14px}
+.comm{padding:16px 18px;gap:9px}
+.comm h3{font-size:17px;padding-bottom:8px}
+.comm p,.comm li{font-size:14.5px!important;line-height:1.4}
+.comm ul{gap:5px}
+.comm pre{font-family:var(--font-mono);font-size:12px;line-height:1.5;background:#fff;border:1px solid var(--gray);border-radius:4px;padding:8px 10px;color:var(--navy)}
+.comm .hk b{font-size:14px}.comm .hk span{font-size:13.5px}
+.trace{display:grid;grid-template-columns:1fr 340px;gap:18px;height:100%}
+.trace .code-block{padding:16px 24px}
+.trace pre{font-size:13.5px;line-height:1.53}
+.resp{margin:0;align-items:center}.resp p{font-size:18px}
+.summary{position:absolute;z-index:2;right:56px;top:70px;bottom:70px;width:640px;background:#fff;border-top:6px solid var(--darkteal);border-radius:8px;padding:30px 36px;box-shadow:0 4px 18px rgba(27,34,39,.08);display:flex;flex-direction:column;justify-content:center}
+.summary h3{font-family:var(--font-head);font-size:28px;text-transform:uppercase;color:var(--darkteal);margin-bottom:20px}
+.summary ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+.summary li{font-size:17px;line-height:1.4;color:var(--dark);padding-left:18px;position:relative}
+.summary li::before{content:'';position:absolute;left:0;top:.5em;width:7px;height:7px;background:var(--darkteal)}
+.thankyou .ty-content{width:45%}
+@media print{
+ @page{size:1280px 720px;margin:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{height:auto}
+ #deck{display:block}
+ #viewport{width:1280px;height:auto;overflow:visible;border-radius:0}
+ .slide{width:1280px;height:720px;transition:none}
+ .slide.divider,.slide.thankyou{transform:none}
+}
+
+</style>
+</head>
+<body>
+<div id="deck"><div id="viewport">
+<section class="slide cover active">
+<div class="cover-content">
+<div class="pill">9-Agent Agentic Workflow</div>
+<h1>HireDesk</h1>
+<p class="subtitle"><strong>AI-Powered HR Management System</strong><br>18 LLM-Classified Intents · LangGraph Orchestration · Gemini Flash LLM · MCP Tools · React + FastAPI · Full Governance</p>
+<div class="cover-meta">
+<div class="cover-meta-item"><span class="m-label">Presenter</span><span class="m-value">Jyothish Boyina</span></div>
+<div class="cover-meta-item"><span class="m-label">Date</span><span class="m-value">December 2026</span></div>
+</div></div><div class="cover-graphic"><svg viewBox="0 0 560 720" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1.5"><g opacity="0.3"><path d="M330 130L477.22 215.0L477.22 385.0L330 470L182.78 385.0L182.78 215.0Z M182.78 215.0L330 300L477.22 215.0 M330 300V470"/></g><g opacity="0.18"><path d="M183 470L256.61 512.5L256.61 597.5L183 640L109.39 597.5L109.39 512.5Z M109.39 512.5L183 555L256.61 512.5 M183 555V640"/></g><g opacity="0.18"><path d="M477 470L550.61 512.5L550.61 597.5L477 640L403.39 597.5L403.39 512.5Z M403.39 512.5L477 555L550.61 512.5 M477 555V640"/></g><g opacity="0.12"><path d="M478 20L538.62 55.0L538.62 125.0L478 160L417.38 125.0L417.38 55.0Z M417.38 55.0L478 90L538.62 55.0 M478 90V160"/></g></svg></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>The Story — Why HireDesk?</h2><p class="s-sub">Problem → Solution → Impact</p></div><div class="s-rule"></div><div class="s-body"><div class="agenda-grid"><div class="agenda-card"><div class="part-label">Problem</div><h3>Repetitive HR requests</h3><div class="part-time"></div><ul><li>HR teams handle 1000s of repetitive requests — leave, salary, policy, onboarding</li><li>Manual ticket processing is slow, inconsistent, and error-prone</li><li>Employees wait days for answers that should take seconds</li></ul></div><div class="agenda-card"><div class="part-label">Solution</div><h3>An AI-powered agentic system</h3><div class="part-time"></div><ul><li>9 specialized agents handle different HR domains automatically</li><li>Gemini LLM understands natural language — no forms needed</li><li>Critical decisions (pay, employment) always require human approval</li><li>Every action is logged, auditable, and policy-compliant</li></ul></div><div class="agenda-card"><div class="part-label">Impact</div><h3>Faster, with humans in reach</h3><div class="part-time"></div><ul><li>Instant responses for policy, leave balance, payroll queries</li><li>Automated triage, routing, and resolution for 8 ticket categories</li><li>Employees can always reach a human — AI assists, never replaces</li></ul></div></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Technology Stack</h2></div><div class="s-rule"></div><div class="s-body"><div class="icon-grid stack"><div class="icon-item"><h4>Backend</h4><ul><li>Python 3.11+</li><li>LangGraph (workflow engine)</li><li>SQLAlchemy ORM</li><li>SQLite (dev) / Postgres (prod)</li><li>FastAPI (MCP server)</li></ul></div><div class="icon-item"><h4>AI / LLM</h4><ul><li>Google Gemini 3.5 Flash Lite</li><li>6 LLM integration points</li><li>Intent classification (JSON)</li><li>Policy synthesis</li><li>Response generation</li></ul></div><div class="icon-item"><h4>Frontend</h4><ul><li>React + Vite</li><li>11 tabs (Dashboard, Tickets, Chat, Employee, Project, Task, etc.)</li><li>Password-based login + signup</li><li>Real-time chatbot interface</li></ul></div><div class="icon-item"><h4>Infrastructure</h4><ul><li>MCP protocol (FastAPI)</li><li>SQLite checkpointing</li><li>In-memory response cache</li><li>Audit logging (every action)</li><li>Token budget enforcement</li></ul></div></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide arch">
+<div class="s-header"><h2>System Architecture</h2><p class="s-sub">End-to-end flow from user to response</p></div><div class="s-rule"></div><div class="s-body"><div class="layer "><div class="layer-label">UI Layer</div><div class="nodes"><div class="node llm"><b>React + Vite</b><small>11 Tabs</small></div><div class="node llm"><b>ChatBot</b><small>Primary Interface</small></div><div class="node ok"><b>Auth</b><small>Login + Signup</small></div></div></div><div class="layer "><div class="layer-label">API Layer</div><div class="nodes"><div class="node mcp"><b>FastAPI MCP Server</b><small>Auth + Tools + Workflow</small></div><div class="node ok"><b>Bot (Intent Router)</b><small>Gemini classifies 18 intents</small></div><div class="node rule"><b>Direct Handlers</b><small>leave, payroll, policy</small></div><div class="node warn"><b>Workflow Trigger</b><small>create_ticket intent</small></div></div></div><div class="layer flow"><div class="layer-label">Workflow</div><div class="nodes"><div class="node rule"><b>Intake</b></div><i class="arr">→</i><div class="node llm"><b>Triage</b></div><i class="arr">→</i><div class="node rule"><b>Emp Info</b></div><i class="arr">→</i><div class="node llm"><b>Route</b></div><i class="arr">→</i><div class="node dyn"><b>Subagents</b></div><i class="arr">→</i><div class="node llm"><b>Validate</b></div><i class="arr">→</i><div class="node llm"><b>Synthesize</b></div><i class="arr">→</i><div class="node rule"><b>Close</b></div></div></div><div class="layer "><div class="layer-label">Agents</div><div class="nodes"><span class="hook">Pre<br>Hook</span><div class="node llm"><b>Policy Knowledge</b></div><div class="node llm"><b>HR Resolution</b></div><div class="node rule"><b>Payroll Support</b></div><div class="node rule"><b>Employee Info</b></div><div class="node rule"><b>Project Mgmt</b></div><div class="node rule"><b>Analytics</b></div><div class="node llm"><b>Quality Validation</b></div><span class="hook">Post<br>Hook</span></div></div><div class="layer "><div class="layer-label">Cross-Cutting</div><div class="nodes"><div class="node ok"><b>Cache</b></div><div class="node ok"><b>Scratchpad</b></div><div class="node dyn"><b>Audit Log</b></div><div class="node warn"><b>Token Budget</b></div><div class="node sec"><b>Governance</b></div><div class="node llm"><b>Checkpoint</b></div><div class="node rule"><b>Notifications</b></div></div></div><div class="legend"><span class="llm">Blue border = uses Gemini LLM</span><span class="rule">Gray border = rule-based</span><span class="dyn">Yellow = dynamic dispatch</span><span class="sec">Red = security hooks</span></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>User Flow</h2><p class="s-sub">From employee message to resolution</p></div><div class="s-rule"></div><div class="s-body"><div class="split"><ol class="steps"><li><em>1</em><span>Employee logs in with ID + password (role determined from DB) and types a message</span></li><li><em>2</em><span>Message hits <code>/mcp/bot/chat</code> API endpoint (FastAPI MCP server)</span></li><li><em>3</em><span>Bot sanitizes input (injection detection, PII masking)</span></li><li><em>4</em><span>Gemini LLM classifies intent → 1 of 18 intents with confidence score</span></li><li><em>5</em><span>Intent handler is selected from the <code>INTENT_HANDLERS</code> registry</span></li><li><em>6</em><span>For simple queries (leave balance, payroll, policy) → direct DB lookup + LLM response</span></li></ol><ol class="steps"><li><em>7</em><span>For <code>create_ticket</code> → ticket created in DB → full LangGraph workflow triggered: intake → triage → employee_info → route → subagents → validate → synthesize → close</span></li><li><em>8</em><span>Each subagent wrapped by PreToolUse (permission) and PostToolUse (PII mask) hooks</span></li><li><em>9</em><span>Final response written by Gemini (no agent names exposed to user)</span></li><li><em>10</em><span>Response saved to <code>ticket.response</code>, notification sent to employee</span></li><li><em>11</em><span>If approval needed → system routes to the right person by role + country (manager for leave, payroll for salary, HR for leaving/workplace) → approver notified</span></li><li><em>12</em><span>Employee can check status, challenge outcome, or escalate to human at any time</span></li></ol></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>9 Agents — Overview</h2><p class="s-sub">1 LLM Orchestrator + 8 Specialized Subagents (5 use Gemini)</p></div><div class="s-rule"></div><div class="s-body"><div class="tools-grid agents"><div class="tool-card"><span class="t-tag">AG-001</span><h4>Ticket Orchestrator</h4><ul><li>Gemini LLM analyzes ticket content</li><li>Decides which agents + approval needed</li><li>Deterministic guardrails enforce hard rules</li><li>Falls back to rule-based if LLM fails</li></ul></div><div class="tool-card"><span class="t-tag">AG-003</span><h4>Ticket Triage</h4><ul><li>Classifies category, priority, multi-area</li><li>Gemini LLM with JSON output</li><li>Rule-based fallback if LLM fails</li><li>Cached 30 min TTL</li></ul></div><div class="tool-card"><span class="t-tag">AG-004</span><h4>Policy Knowledge</h4><ul><li>Retrieves matching HR policies from DB</li><li>Gemini synthesizes cited answer</li><li>Keyword search + relevance scoring</li><li>Cached 1 hour TTL</li></ul></div><div class="tool-card"><span class="t-tag">AG-005</span><h4>Employee Info</h4><ul><li>Checks employee record completeness</li><li>6 required fields verified</li><li>Reports missing fields</li><li>No LLM — pure database lookup</li></ul></div><div class="tool-card"><span class="t-tag">AG-006</span><h4>HR Resolution</h4><ul><li>Processes leave, approval, general HR requests</li><li>Leave balance check in code</li><li>Approval flagging in code (not LLM)</li><li>Gemini writes response text, cached 15m</li></ul></div><div class="tool-card"><span class="t-tag">AG-007</span><h4>Payroll Support</h4><ul><li>Salary/payroll data lookup</li><li>Strict own-data-only access</li><li>High/urgent salary → needs approval</li><li>No LLM — pure database + rules</li></ul></div><div class="tool-card"><span class="t-tag">AG-008</span><h4>Quality Validation</h4><ul><li>Validates all agent outputs</li><li>Self-approval, data leak detection</li><li>Rule checks + Gemini summary</li><li>Verdict: valid/incomplete/not_permitted</li></ul></div><div class="tool-card"><span class="t-tag">AG-009/010</span><h4>Project Mgmt &amp; Analytics</h4><ul><li>Project: linked projects, milestones, tasks</li><li>Analytics: aggregate stats by status/cat/pri</li><li>Both pure database lookups</li><li>No LLM — structured data only</li></ul></div></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Orchestrator — Before vs After</h2><p class="s-sub">From dictionary lookup to LLM-powered agent with guardrails</p></div><div class="s-rule"></div><div class="s-body">
+<div class="two-col short">
+<div class="col-block left">
+<h3>Before (Dict Lookup)</h3>
+<ul>
+<li><span>Read ONLY the ticket category</span></li>
+<li><span>Fixed agents per category — same 3 every time</span></li>
+<li><span>"leave" always got [triage, policy, hr_resolution]</span></li>
+<li><span>Never read the subject or description</span></li>
+<li><span>Approval = <code>category + priority</code> boolean</span></li>
+<li><span>No rationale — nothing to audit</span></li>
+<li><span>A router function, not an agent</span></li>
+</ul>
+</div>
+<div class="col-block right">
+<h3>After (Gemini + Guardrails)</h3>
+<ul>
+<li><span>Reads subject, description, employee context</span></li>
+<li><span>Picks agents based on what the ticket needs</span></li>
+<li><span>Can add extra agents (e.g. employee_info for salary)</span></li>
+<li><span>Detects multi-area from content semantics</span></li>
+<li><span>LLM reasons about approval + guardrails enforce</span></li>
+<li><span>Rationale logged to audit trail for every ticket</span></li>
+<li><span>Falls back to old dict if LLM fails</span></li>
+</ul>
+</div>
+</div>
+<div class="col-block accent why" style="margin-top:16px">
+<h3>4 Guardrails (Code the LLM Cannot Override)</h3>
+<ul>
+<li><span><strong>Agent names:</strong> Only known agent names allowed — LLM can't invent agents</span></li>
+<li><span><strong>Fallback:</strong> If LLM returns no valid agents → falls back to the old dictionary mapping</span></li>
+<li><span><strong>Forced approval:</strong> Pay/employment + high/urgent ALWAYS needs approval — even if LLM says no</span></li>
+<li><span><strong>Quality check:</strong> quality_validation agent is ALWAYS appended — even if LLM forgot it</span></li>
+</ul>
+</div>
+</div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Gemini LLM — 7 Integration Points</h2><p class="s-sub">Where AI reasons, and where code enforces guardrails</p></div><div class="s-rule"></div><div class="s-body"><table class="data-table compact"><colgroup><col style="width:19%"><col style="width:27%"><col style="width:31%"><col style="width:23%"></colgroup><thead><tr><th>Integration point</th><th>Call</th><th>What it does</th><th>Caching</th></tr></thead><tbody><tr><td>1. Bot Intent Classification</td><td><code>bot.py → call_gemini_json()</code></td><td>Classifies user message into 1 of 18 intents with extracted fields</td><td>Cached 30 min by message+role</td></tr><tr><td>2. Ticket Triage</td><td><code>ticket_triage.py → call_gemini_json()</code></td><td>Classifies ticket category, priority, multi-area with reasoning</td><td>Cached 30 min by category+subject+desc</td></tr><tr><td>3. Ticket Orchestrator</td><td><code>ticket_orchestrator.py → call_gemini_json()</code></td><td>Analyzes ticket content, picks agents, decides approval. Guardrails enforce hard rules on top.</td><td>Cached by category+subject+desc+priority</td></tr><tr><td>4. Policy Knowledge</td><td><code>policy_knowledge.py → call_gemini()</code></td><td>Synthesizes cited answer from retrieved HR policies</td><td>Cached 1 hour by query+country+category</td></tr><tr><td>5. HR Resolution</td><td><code>hr_resolution.py → call_gemini()</code></td><td>Writes natural-language responses for leave/approval/general HR</td><td>Cached 15 min by category+subject+balance</td></tr><tr><td>6. Quality Validation</td><td><code>quality_validation.py → call_gemini()</code></td><td>Writes validation summary after rule-based checks pass</td><td>Cached 15 min by verdict+issues+agent statuses</td></tr><tr><td>7. Final Synthesis</td><td><code>workflow.py → call_gemini()</code></td><td>Writes the clean user-facing response (no agent names)</td><td>Cached 15 min by category+subject+context hash</td></tr></tbody></table><div class="note-box "><p><strong>KEY:</strong> Critical rules (approval, access control, self-approval blocks) are enforced in CODE, not by the LLM. The orchestrator's LLM decides routing, but guardrails enforce: pay/employment always needs approval, quality validation always runs, approver resolved by country+workload. Every LLM call has a rule-based fallback.</p></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>18 LLM-Classified Intents</h2><p class="s-sub">Every user message is classified by Gemini into one of these</p></div><div class="s-rule"></div><div class="s-body"><div class="split"><ol class="steps"><li><em>1</em><span><code>greeting</code> — hello, hi, thanks</span></li><li><em>2</em><span><code>create_ticket</code> — new request/complaint</span></li><li><em>3</em><span><code>check_status</code> — ticket updates</span></li><li><em>4</em><span><code>list_tickets</code> — show my tickets</span></li><li><em>5</em><span><code>approve_ticket</code> — accept (HR only)</span></li><li><em>6</em><span><code>reject_ticket</code> — deny (HR only)</span></li><li><em>7</em><span><code>send_back_ticket</code> — needs info (HR only)</span></li><li><em>8</em><span><code>challenge_ticket</code> — dispute/appeal</span></li><li><em>9</em><span><code>close_ticket</code> — mark done (HR only)</span></li></ol><ol class="steps"><li><em>10</em><span><code>reopen_ticket</code> — reopen closed ticket</span></li><li><em>11</em><span><code>escalate_ticket</code> — bump priority</span></li><li><em>12</em><span><code>reassign_ticket</code> — transfer (HR only)</span></li><li><em>13</em><span><code>agent_activity</code> — what agents did</span></li><li><em>14</em><span><code>policy_question</code> — company rules</span></li><li><em>15</em><span><code>leave_balance</code> — remaining days</span></li><li><em>16</em><span><code>payroll_info</code> — salary/payslip</span></li><li><em>17</em><span><code>escalate_human</code> — talk to a person</span></li><li><em>18</em><span><code>general_question</code> — catch-all</span></li></ol></div><div class="note-box "><p><strong>Role enforcement:</strong> Gemini always classifies correctly. If an employee says 'approve this', intent = approve_ticket. But the HANDLER checks permissions in code and returns an error. Classification ≠ Authorization.</p></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>MCP Server &amp; Tools</h2><p class="s-sub">FastAPI-based Model Context Protocol server — the tool layer</p></div><div class="s-rule"></div><div class="s-body"><div class="two-col quad"><div class="col-block left"><h3>Authentication</h3><ul><li><span><code>/mcp/signin</code> — token-based session login</span></li><li><span><code>/mcp/signout</code> — end session</span></li><li><span>Role-based: employee, manager, hr_officer, payroll_officer, admin</span></li></ul></div><div class="col-block right"><h3>Data Tools</h3><ul><li><span><code>/mcp/tools/policy_search</code> — search policies by keyword/category/country</span></li><li><span><code>/mcp/tools/leave_balance</code> — check leave (own-data-only for employees)</span></li><li><span><code>/mcp/tools/search</code> — full-text search across all tickets</span></li></ul></div><div class="col-block right"><h3>Workflow Tools</h3><ul><li><span><code>/mcp/case/create</code> — create a new ticket</span></li><li><span><code>/mcp/case/update</code> — approve/reject/send back/close</span></li><li><span><code>/mcp/workflow/run</code> — trigger full 9-agent pipeline</span></li><li><span><code>/mcp/workflow/dry_run</code> — simulate without changing data</span></li></ul></div><div class="col-block left"><h3>Bot &amp; Telemetry</h3><ul><li><span><code>/mcp/bot/chat</code> — main chatbot endpoint (calls <code>src.bot.chat()</code>)</span></li><li><span><code>/mcp/bot/suggestions</code> — context-aware quick actions</span></li><li><span><code>/mcp/telemetry/cache_stats</code> — cache hit rates, by-agent breakdown</span></li><li><span><code>/mcp/agents/register</code> — registered agent metadata</span></li></ul></div></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Security Hooks — PreToolUse &amp; PostToolUse</h2><p class="s-sub">Every subagent execution is wrapped with security checks</p></div><div class="s-rule"></div><div class="s-body"><div class="two-col"><div class="col-block left"><h3>PreToolUse (Before Agent Runs)</h3><div class="hk"><b>1. Role-based permission check</b><span><code>ROLE_TOOL_ACCESS</code> map → employee/manager/HR/admin</span></div><div class="hk"><b>2. Cross-employee data block</b><span>Only HR/payroll/admin can see other employees' payroll</span></div><div class="hk"><b>3. Approval gate</b><span>salary + leaving + workplace_concern → flagged</span></div><div class="hk"><b>4. Input validation</b><span>Truncate oversized inputs (&gt;5000 chars)</span><span>Block SQL injection patterns (DROP, UNION SELECT, OR 1=1)</span></div></div><div class="col-block right"><h3>PostToolUse (After Agent Runs)</h3><div class="hk"><b>1. Completeness check</b><span>Every result must have: agent, case_id, status</span></div><div class="hk"><b>2. Cross-employee data leak detection</b><span>If payroll returns wrong employee's data → flagged</span></div><div class="hk"><b>3. Anomaly detection</b><span>Results &gt;50KB flagged as suspicious</span></div><div class="hk"><b>4. PII sanitization for audit logs</b><span>salary, SSN, bank, email, phone → masked</span><span>e.g., 50000 → 50***00</span></div></div></div><div class="note-box "><p>Both hooks log to AuditLog with case_id, run_id, tool_name, allowed/blocked, and details.</p></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Caching Strategy</h2><p class="s-sub">In-memory TTL cache with sensitive-data blocking — 6 cached layers</p></div><div class="s-rule"></div><div class="s-body"><table class="data-table "><colgroup><col style="width:22%"><col style="width:9%"><col style="width:33%"><col style="width:36%"></colgroup><thead><tr><th>Layer</th><th>TTL</th><th>Cache key</th><th>Why</th></tr></thead><tbody><tr><td>Bot Intent Classification</td><td>30 min</td><td>message (normalized) + role</td><td>Same question from same role type → skip LLM</td></tr><tr><td>Ticket Triage</td><td>30 min</td><td>category + subject + description</td><td>Similar tickets get same classification</td></tr><tr><td>Policy Knowledge</td><td>1 hour</td><td>query + country + category</td><td>Policies rarely change — longest TTL</td></tr><tr><td>HR Resolution</td><td>15 min</td><td>category + subject + balance state</td><td>Balance in key → stale data not served</td></tr><tr><td>Quality Validation</td><td>15 min</td><td>verdict + issues + agent statuses</td><td>Same agent results → same validation</td></tr><tr><td>Synthesize (Final Response)</td><td>15 min</td><td>category + subject + approval + context hash</td><td>Same agent outputs → same final response</td></tr></tbody></table><div class="alert-box"><p><strong>NEVER CACHED:</strong> payroll_support (salary data) and employee_info (PII) — blocked at cache layer, counter tracked as 'blocked_sensitive'</p></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>State Management — 6 Layers</h2><p class="s-sub">From per-request workflow state to persistent ticket lifecycle</p></div><div class="s-rule"></div><div class="s-body"><table class="data-table keyed"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th>State layer</th><th>How it works</th></tr></thead><tbody><tr><td>1. TicketState (LangGraph)</td><td>Per-run workflow state: 20+ fields flow through all 9 agents. Each node reads previous results, writes its own. Automatic merging.</td></tr><tr><td>2. SQLite Checkpointing</td><td>Every step saved to <code>data/checkpoints.sqlite</code>. Resume from failure point — no re-running completed steps. Thread ID per run.</td></tr><tr><td>3. Scratchpad (Per-Case)</td><td>Agents leave notes for each other. 72hr TTL, 10KB max, PII-masked. Stored in CaseState DB table.</td></tr><tr><td>4. Database (Ticket Lifecycle)</td><td>Persistent: open → pending → approved/closed. Append-only history JSON. Survives restarts.</td></tr><tr><td>5. In-Memory Runtime</td><td>Cache, idempotency map, batch queue, notifications, token budget, alerts. Fast but lost on restart.</td></tr><tr><td>6. UI Session</td><td>React <code>AuthContext</code>: holds employee_id, role, employeeName, token. Password-based login with signup. Role determined from database.</td></tr></tbody></table></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Why LangGraph, Not LangChain?</h2><p class="s-sub">Same team (LangChain Inc.) — different tools for different problems</p></div><div class="s-rule"></div><div class="s-body"><div class="two-col short"><div class="col-block left"><h3>LangChain — Good For</h3><ul><li><span>Linear LLM chains (prompt → LLM → output)</span></li><li><span>RAG pipelines (retrieve → stuff → answer)</span></li><li><span>Simple tool-calling agents</span></li><li><span>Prompt templates + output parsers</span></li><li><span>When flow is always the same sequence</span></li></ul></div><div class="col-block right"><h3>LangGraph — Good For</h3><ul><li><span>Multi-agent workflows with shared state</span></li><li><span>Conditional branching (approve vs skip)</span></li><li><span>Checkpointing (resume after failure)</span></li><li><span>Dynamic agent dispatch at runtime</span></li><li><span>Graph visualization of the flow</span></li></ul></div></div><div class="col-block accent why"><h3>Why HireDesk Needs LangGraph</h3><ul><li><span>9 agents with 20+ shared state fields — LangGraph manages state automatically, LangChain passes outputs only</span></li><li><span>Conditional routing: synthesize → approve (if needed) → close — LangGraph: one line. LangChain: nested if/else</span></li><li><span>SQLite checkpointing built-in — crash at step 7? Resume from step 7. LangChain: build it yourself</span></li><li><span>Dynamic dispatch: orchestrator picks different agents per ticket — LangChain chains are fixed sequences</span></li><li><span>Graph structure makes the workflow visible and maintainable — not buried in a 200-line function</span></li></ul></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Token &amp; Cost Optimization</h2><p class="s-sub">6 techniques to reduce LLM spending</p></div><div class="s-rule"></div><div class="s-body"><table class="data-table keyed"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>Technique</th><th>Effect</th></tr></thead><tbody><tr><td>1. Response Caching (6 layers)</td><td>Skip LLM entirely for repeated/similar inputs. 30min-1hr TTL. Direct token savings.</td></tr><tr><td>2. Model Routing (cheapest model)</td><td>All calls route to gemini-3.5-flash-lite — the cheapest tier. $0.075/M input, $0.30/M output.</td></tr><tr><td>3. Max Output Token Limits</td><td>Each call caps output: intent=256, validation=200, resolution=300, synthesis=512 tokens.</td></tr><tr><td>4. Per-Ticket Token Budget</td><td>Hard limit: 2,000 tokens per ticket. Alert triggered if exceeded. Prevents runaway calls.</td></tr><tr><td>5. Daily Token Budget</td><td>100,000 tokens/day global cap. Tracked in-memory, logged to audit when exceeded.</td></tr><tr><td>6. Rule-Based Fallbacks</td><td>Every LLM call has a fallback. If Gemini fails → keyword matching, DB lookups, template responses. Zero tokens.</td></tr></tbody></table></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Agent Communication &amp; Context Preservation</h2><p class="s-sub">How 9 agents share information without losing context</p></div><div class="s-rule"></div><div class="s-body"><div class="three-col"><div class="col-block left comm"><h3>Structured Message Protocol</h3><p>Every agent returns the same structure:</p><pre>{ "agent": name,
+  "case_id": id,
+  "status": completed/failed/
+            needs_approval,
+  "result": { domain-specific data },
+  "error": null or message }</pre><p>This ensures:</p><ul><li><span>Any agent can read any other agent's output</span></li><li><span>Quality validation can check all results</span></li><li><span>Synthesize can combine all findings</span></li></ul></div><div class="col-block right comm"><h3>Context Flows Through State</h3><p>TicketState.agent_results is a dict:</p><pre>{ "triage": {...},
+  "employee_info": {...},
+  "policy_knowledge": {...},
+  "hr_resolution": {...},
+  "quality_validation": {...} }</pre><ul><li><span>Each agent ADDS to this dict</span></li><li><span>No agent OVERWRITES another's results</span></li><li><span>Synthesize reads ALL results at the end</span></li><li><span>History list tracks every step + timestamp</span></li></ul></div><div class="col-block accent comm"><h3>Supporting Mechanisms</h3><div class="hk"><b>SCRATCHPAD — agents write notes</b><span>per-case, 72hr TTL, PII-masked</span></div><div class="hk"><b>UNIQUE IDs — every run tracked</b><span>case_id: HRT-YYYYMMDD-XXXXXX</span><span>run_id: UUID per workflow execution</span></div><div class="hk"><b>AUDIT LOG — full trace</b><span>case_id + run_id + step + actor + action + details + timestamp</span></div><div class="hk"><b>CHECKPOINTING — no context loss</b><span>State persisted after every node</span></div></div></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>Governance &amp; Security</h2><p class="s-sub">7 governance mechanisms protecting the system</p></div><div class="s-rule"></div><div class="s-body"><table class="data-table keyed compact"><colgroup><col style="width:27%"><col style="width:73%"></colgroup><thead><tr><th>Mechanism</th><th>What it enforces</th></tr></thead><tbody><tr><td>AR1: Self-Approval Block</td><td>Employee cannot approve their own ticket — enforced in code</td></tr><tr><td>AR2: Backup Approver</td><td>If no action in 4 hours → auto-escalate up the role chain (Manager → HR Officer → Admin)</td></tr><tr><td>AR3: Challenge Mechanism</td><td>Employee can dispute any closed/approved ticket → human reviewer assigned</td></tr><tr><td>AR6: Dry-Run Mode</td><td>Simulate full workflow without changing any records — for testing</td></tr><tr><td>AR8: Agent Register</td><td>Every agent registered: ID, owner, version, tools, LLM usage, retirement date</td></tr><tr><td>MT5: Token Budget</td><td>Per-ticket (2,000) and daily (100,000) token limits with alerts</td></tr><tr><td>OB6: Failure Alerts</td><td>Consecutive failures, cost spikes, budget exceeded → alert created + logged</td></tr></tbody></table><div class="note-box "><p><strong>Security rules:</strong> No PII in code/prompts/logs. Critical rules in code, not prompts. Least-privilege access. Employees can always reach a human. Every action logged with case_id + user_id + action + result.</p></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide ">
+<div class="s-header"><h2>End-to-End Flow — Leave Request Example</h2></div><div class="s-rule"></div><div class="s-body"><div class="trace"><div class="code-block"><pre><span class="s">Employee: "I want to take leave next week"</span>
+<span class="c">──────────────────────────────────────────────────────────────</span>
+<span class="k">STEP 1  </span>│ ChatBot receives message
+<span class="k">STEP 2  </span>│ Gemini classifies intent → create_ticket (category: leave)
+<span class="k">STEP 3  </span>│ Ticket HRT-20261230-A1B2C3 created in SQLite
+<span class="c">──────────────────────────────────────────────────────────────</span>
+<span class="k">STEP 4  </span>│ INTAKE — sanitize input, check duplicates, set SLA due date
+<span class="k">STEP 5  </span>│ TRIAGE — Gemini confirms: leave / low priority
+<span class="k">STEP 6  </span>│ EMPLOYEE INFO — profile verified (6/6 fields complete)
+<span class="k">STEP 7  </span>│ ORCHESTRATOR (Gemini) — analyzes content, picks [policy_knowledge, hr_resolution]
+<span class="c">──────────────────────────────────────────────────────────────</span>
+<span class="k">STEP 8  </span>│ PreToolUse hook → permission check: PASS
+<span class="k">STEP 9  </span>│ POLICY KNOWLEDGE — Gemini: 'Annual leave requires 5 days notice'
+<span class="k">STEP 10 </span>│ HR RESOLUTION — balance: 15 days left, Gemini writes response
+<span class="k">STEP 11 </span>│ PostToolUse hook → PII masked, no data leaks
+<span class="c">──────────────────────────────────────────────────────────────</span>
+<span class="k">STEP 12 </span>│ QUALITY VALIDATION — verdict: valid, 0 issues
+<span class="k">STEP 13 </span>│ SYNTHESIZE — Gemini writes clean response (no agent names)
+<span class="k">STEP 14 </span>│ CLOSE — status: needs_review, notification sent</pre></div><div class="alert-box success resp"><p><strong>Response</strong><br>'Your leave request has been reviewed. Annual leave requires 5 days advance notice. You have 15 days remaining. Your request has been submitted for HR review. You will be notified of the decision.'</p></div></div></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+<section class="slide thankyou">
+<div class="ty-bg"></div><div class="ty-content"><h2>Thank<br>You</h2>
+<div class="ty-meta"><div class="ty-meta-item"><span class="t-label">Presenter</span><span class="t-value">Jyothish Boyina</span></div><div class="ty-meta-item"><span class="t-label">Company</span><span class="t-value">Perficient</span></div><div class="ty-meta-item"><span class="t-label">Date</span><span class="t-value">December 2026</span></div></div></div>
+<div class="summary"><h3>HireDesk — Summary</h3><ul><li><span>9 AI agents (5 LLM-powered, 4 rule-based) orchestrated by LangGraph with SQLite checkpointing</span></li><li><span>LLM-powered orchestrator reasons about routing with deterministic guardrails</span></li><li><span>18 Gemini-classified intents covering all HR operations</span></li><li><span>6-layer caching strategy saving tokens across every LLM call</span></li><li><span>6-layer state management from per-request to persistent lifecycle</span></li><li><span>Full security: hooks, RBAC, password auth, self-approval blocks, PII masking, audit trails</span></li><li><span>Smart routing: tickets assigned by role + country + workload (Manager/Payroll/HR)</span></li><li><span>13 employees across US, UK, India — each region has its own HR and payroll officers</span></li><li><span>Escalation chain: Manager → HR Officer → Admin (4-hour timeout per level)</span></li><li><span>Human-in-the-loop: pay/employment changes always need approval</span></li><li><span>Employees can always reach a person — AI assists, never replaces</span></li></ul></div>
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="58 68 888 134" role="img" aria-label="Perficient">
+  
+  <g>
+    <path fill="currentColor" d="M88.3,70.5l-28.84,18.13,66.41,40.02c3.69,2.22,5.94,6.21,5.94,10.52v80.26l31.16-20.82v-76.94c0-4.34-2.29-8.36-6.03-10.57l-68.63-40.59Z"/>
+    <path fill="currentColor" d="M107.19,142.44l-25.6-15.2v62.05l10.17,6.07.16-27.42,16.99,10.45c1.01.62,2.31-.11,2.31-1.29v-27.59c0-2.9-1.53-5.59-4.02-7.07Z"/>
+  </g>
+  <g>
+    <path fill="currentColor" d="M212,198.33v-82.93h42.77c6.87,0,12.81,1.14,17.83,3.43,5.01,2.29,8.87,5.55,11.55,9.77,2.68,4.23,4.03,9.26,4.03,15.11s-1.34,10.9-4.03,15.17c-2.68,4.26-6.54,7.56-11.55,9.89-5.02,2.33-10.96,3.49-17.83,3.49h-21.92v26.06h-20.85ZM232.85,155.09h21.09c2.68,0,4.99-.45,6.93-1.36,1.93-.91,3.43-2.19,4.5-3.85s1.6-3.67,1.6-6.04-.51-4.4-1.54-6.1c-1.03-1.7-2.51-3-4.44-3.91-1.93-.91-4.25-1.36-6.93-1.36h-21.21v22.63Z"/>
+    <path fill="currentColor" d="M297.31,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M375.07,198.33v-82.93h43.36c6.87,0,12.8,1.14,17.77,3.43,4.98,2.29,8.83,5.55,11.55,9.77,2.72,4.23,4.09,9.3,4.09,15.23s-1.4,10.68-4.21,14.75c-2.8,4.07-6.97,7.21-12.5,9.42l19.19,30.33h-24.29l-16.11-26.06h-18.01v26.06h-20.85ZM395.93,155.09h21.56c4.18,0,7.42-1.01,9.71-3.02,2.29-2.01,3.44-4.76,3.44-8.23s-1.15-6.44-3.44-8.41c-2.29-1.97-5.49-2.96-9.6-2.96h-21.68v22.63Z"/>
+    <path fill="currentColor" d="M462.21,198.33v-82.93h65.4v17.77h-44.55v15.99h37.55v16.59h-37.55v32.58h-20.85Z"/>
+    <path fill="currentColor" d="M536.89,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M613.7,199.04c-9.48,0-17.71-1.76-24.7-5.27-6.99-3.51-12.4-8.43-16.23-14.75-3.83-6.32-5.75-13.7-5.75-22.15s1.97-15.72,5.92-22.03c3.95-6.32,9.54-11.26,16.76-14.81,7.23-3.55,15.62-5.33,25.17-5.33,7.9,0,14.95,1.3,21.15,3.91,6.2,2.61,11.27,6.26,15.22,10.96,3.95,4.7,6.28,10.17,6.99,16.41h-20.97c-1.11-4.34-3.65-7.76-7.64-10.25-3.99-2.49-8.99-3.73-14.99-3.73-5.29,0-9.91,1.01-13.86,3.02-3.95,2.01-7.01,4.9-9.18,8.65-2.17,3.75-3.26,8.16-3.26,13.21s1.07,9.56,3.2,13.27c2.13,3.71,5.13,6.57,9,8.59s8.49,3.02,13.86,3.02c6.08,0,11.14-1.24,15.16-3.73,4.03-2.49,6.59-5.9,7.7-10.25h20.97c-.71,6.24-3.1,11.71-7.17,16.41-4.07,4.7-9.3,8.35-15.7,10.96-6.4,2.61-13.63,3.91-21.68,3.91Z"/>
+    <path fill="currentColor" d="M665.86,198.33v-82.93h20.85v82.93h-20.85Z"/>
+    <path fill="currentColor" d="M698.3,198.33v-82.93h66.7v17.77h-45.85v15.17h37.32v16.71h-37.32v15.52h47.51v17.77h-68.36Z"/>
+    <path fill="currentColor" d="M774.87,198.33v-82.93h18.95l43.01,49.88v-49.88h20.38v82.93h-18.95l-43.01-49.88v49.88h-20.38Z"/>
+    <path fill="currentColor" d="M893.25,198.33v-65.16h-28.91v-17.77h78.67v17.77h-28.91v65.16h-20.85Z"/>
+  </g>
+</svg></div>
+</section>
+</div></div>
+<div id="progress"></div><div id="counter"></div><div id="dots"></div>
+<script>
+/* Perficient AI Academy — Slide Navigation
+ * Keyboard · Click · Touch · Fullscreen
+ * Extracted from presentation-template.html for shared use.
+ */
+(function(){
+  const slides   = Array.from(document.querySelectorAll('.slide'));
+  const viewport = document.getElementById('viewport');
+  const prog     = document.getElementById('progress');
+  const ctr      = document.getElementById('counter');
+  const dotsEl   = document.getElementById('dots');
+  let cur        = 0;
+  const total    = slides.length;
+
+  /* Build navigation dots */
+  slides.forEach(function(_, i) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = function() { go(i); };
+    dotsEl.appendChild(d);
+  });
+
+  /* Scale viewport to fit window */
+  function scale() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.97;
+    viewport.style.transform = 'scale(' + s + ')';
+  }
+  scale();
+  window.addEventListener('resize', scale);
+  document.addEventListener('fullscreenchange', scale);
+
+  /* Go to slide n */
+  function go(n) {
+    if (n < 0 || n >= total) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('prev');
+    const old = cur;
+    setTimeout(function() { slides[old].classList.remove('prev'); }, 450);
+    cur = n;
+    slides[cur].classList.add('active');
+    prog.style.width = ((cur + 1) / total * 100) + '%';
+    ctr.textContent  = (cur + 1) + ' / ' + total;
+    document.querySelectorAll('.dot').forEach(function(d, i) {
+      d.classList.toggle('active', i === cur);
+    });
+  }
+
+  /* Keyboard navigation */
+  document.addEventListener('keydown', function(e) {
+    if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key))          { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End')  go(total - 1);
+    if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen().catch(function(){});
+    }
+  });
+
+  /* Click navigation */
+  viewport.addEventListener('click', function(e) {
+    e.clientX / window.innerWidth > 0.5 ? go(cur + 1) : go(cur - 1);
+  });
+
+  /* Touch / swipe navigation */
+  var tx = 0;
+  document.addEventListener('touchstart', function(e) { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) { dx < 0 ? go(cur + 1) : go(cur - 1); }
+  });
+
+  /* Init */
+  go(0);
+})();
+
+</script>
+</body>
+</html>
