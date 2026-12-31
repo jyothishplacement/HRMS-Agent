@@ -176,10 +176,14 @@ export default function AgentWorkflow({ caseId }) {
     setError(null);
     getTicketWorkflow(caseId)
       .then((res) => {
+        console.log("[AgentWorkflow] Loaded:", caseId, "steps:", res.workflow_steps?.length, "events:", res.events?.length);
         setData(res);
         if (res.runs?.length && !selectedRun) setSelectedRun(res.runs[res.runs.length - 1]);
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => {
+        console.error("[AgentWorkflow] Error loading:", caseId, e.message);
+        setError(e.message);
+      })
       .finally(() => setLoading(false));
   };
 
@@ -206,6 +210,7 @@ export default function AgentWorkflow({ caseId }) {
   if (!data) return null;
 
   const m = data.metrics;
+  const noData = !data.workflow_steps || data.workflow_steps.length === 0;
   const filteredEvents = selectedRun
     ? data.events.filter((e) => e.run_id === selectedRun || e.run_id === "notification" || e.run_id === "governance")
     : data.events;
@@ -240,13 +245,13 @@ export default function AgentWorkflow({ caseId }) {
 
       {/* Metrics */}
       <div className="wf-metrics-row">
-        <MetricCard icon={"\u2699"} label="Agents" value={m.agents_involved || "N/A"} />
-        <MetricCard icon={"\u23F1"} label="Duration" value={m.total_execution_ms ? `${(m.total_execution_ms / 1000).toFixed(1)}s` : "N/A"} />
-        <MetricCard icon={"\u25CF"} label="LLM Calls" value={m.llm_calls || 0} />
-        <MetricCard icon={"\u25A0"} label="Tokens" value={m.total_tokens ? m.total_tokens.toLocaleString() : "0"} />
-        <MetricCard icon={"\u25C6"} label="Tools" value={m.tools_executed || 0} />
-        <MetricCard icon={"\u26A0"} label="Failed" value={m.failed_steps || 0} />
-        <MetricCard icon={"$"} label="AI Cost" value={m.estimated_cost ? `$${m.estimated_cost.toFixed(4)}` : "$0"} />
+        <MetricCard icon={"\u2699"} label="Agents" value={noData ? "\u2014" : m.agents_involved} />
+        <MetricCard icon={"\u23F1"} label="Duration" value={noData ? "\u2014" : m.total_execution_ms ? `${(m.total_execution_ms / 1000).toFixed(1)}s` : "\u2014"} />
+        <MetricCard icon={"\u25CF"} label="LLM Calls" value={noData ? "\u2014" : m.llm_calls} />
+        <MetricCard icon={"\u25A0"} label="Tokens" value={noData ? "\u2014" : m.total_tokens ? m.total_tokens.toLocaleString() : "0"} />
+        <MetricCard icon={"\u25C6"} label="Tools" value={noData ? "\u2014" : m.tools_executed} />
+        <MetricCard icon={"\u26A0"} label="Failed" value={noData ? "\u2014" : m.failed_steps} />
+        <MetricCard icon={"$"} label="AI Cost" value={noData ? "\u2014" : m.estimated_cost ? `$${m.estimated_cost.toFixed(4)}` : "$0"} />
       </div>
 
       {/* Tab switcher */}

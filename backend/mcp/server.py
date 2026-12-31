@@ -19,6 +19,22 @@ from src.DatabaseModels import (
 app = FastAPI(title="HireDesk MCP Server", version="1.0.0")
 
 
+@app.get("/health")
+async def health_check():
+    import os
+    db = SessionLocal()
+    from src.database import AuditLog
+    ticket_count = db.query(Ticket).count()
+    log_count = db.query(AuditLog).count()
+    db.close()
+    return {
+        "status": "ok",
+        "tickets": ticket_count,
+        "audit_logs": log_count,
+        "gemini_key_set": bool(os.getenv("GEMINI_API_KEY")),
+    }
+
+
 def get_db():
     # Provide a SQLAlchemy database session and auto-close it after use
     db = SessionLocal()
@@ -803,6 +819,8 @@ async def get_ticket_workflow(case_id: str):
         raw = (l.step or "").lower().strip()
         if raw in ("pretooluse", "posttooluse", "cache", "llm", "notify", "bot", "mcp",
                     "bot_intent", "token_budget", "alert", "batch_processing"):
+            continue
+        if l.action == "llm_call" or l.action == "cache_set" or l.action == "cache_hit":
             continue
         normalized = _STEP_NORMALIZE.get(raw, raw)
         if normalized not in seen_steps:

@@ -213,53 +213,39 @@ def seed():
     ]
     db.add_all(sample_tickets)
 
-    # ---- Sample Audit Logs (for telemetry demo) ----
+    # ---- Sample Audit Logs (realistic workflow events) ----
     from src.database import AuditLog
     import json
     sample_logs = []
     for ticket in sample_tickets:
         base_time = ticket.created_at or now
-        agents = ["ticket_triage", "ticket_orchestrator", "policy_knowledge",
-                  "hr_resolution", "quality_validation"]
-        for i, agent in enumerate(agents):
+        run_id = f"seed-run-{ticket.case_id}"
+        steps = [
+            (0, "intake", "system", "case_loaded", f"employee={ticket.employee_id} category={ticket.category}"),
+            (2, "triage", "ticket_triage", "classify", f"cat={ticket.category} pri={ticket.priority} multi=False method=gemini-3.5-flash-lite"),
+            (3, "ticket_triage", "gemini", "llm_call", json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 150, "output_tokens": 80, "cost": 0.000035, "latency_ms": 450, "error": None})),
+            (5, "EmployeeInformationAgent", "agent", "employee_info_check", f"complete=6 missing=0"),
+            (7, "orchestrate", "ticket_orchestrator", "route_ticket", f"method=gemini; agents=policy_knowledge, hr_resolution; approval=False; approver=None"),
+            (8, "ticket_orchestrator", "gemini", "llm_call", json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 200, "output_tokens": 90, "cost": 0.000040, "latency_ms": 380, "error": None})),
+            (10, "PreToolUse", "hook", "PreToolUse:hr_resolution:allow", "passed"),
+            (12, "hr_resolution", "agent", "resolution", f"Resolved {ticket.category} ticket"),
+            (14, "PostToolUse", "hook", "PostToolUse:hr_resolution:allow", json.dumps({"issues": [], "sanitized_result": {}})),
+            (16, "PreToolUse", "hook", "PreToolUse:policy_knowledge:allow", "passed"),
+            (18, "policy_knowledge", "agent", "search_policies", f"Found 2 policies for country=all"),
+            (19, "policy_knowledge", "gemini", "llm_call", json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 250, "output_tokens": 120, "cost": 0.000055, "latency_ms": 520, "error": None})),
+            (20, "PostToolUse", "hook", "PostToolUse:policy_knowledge:allow", json.dumps({"issues": [], "sanitized_result": {}})),
+            (22, "validate", "quality_validation", "validation", f"verdict=valid issues=0"),
+            (23, "quality_validation", "gemini", "llm_call", json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 180, "output_tokens": 70, "cost": 0.000030, "latency_ms": 310, "error": None})),
+            (25, "synthesize", "system", "synthesized", f"method=gemini-3.5-flash-lite tokens=275 agents=triage, employee_info, hr_resolution, policy_knowledge, quality_validation"),
+            (26, "synthesize", "gemini", "llm_call", json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 300, "output_tokens": 150, "cost": 0.000068, "latency_ms": 480, "error": None})),
+            (28, "close", "system", f"case_{ticket.status}", json.dumps({"agents": ["triage", "employee_info", "hr_resolution", "policy_knowledge", "quality_validation"], "validation": "valid"})),
+        ]
+        for offset_s, step, actor, action, details in steps:
             sample_logs.append(AuditLog(
-                case_id=ticket.case_id, run_id=f"seed-run-{ticket.case_id}",
-                step=agent, actor=agent, action="completed",
-                details=f"Processed {ticket.category} ticket for {ticket.employee_id}",
-                timestamp=base_time + timedelta(seconds=i * 5),
+                case_id=ticket.case_id, run_id=run_id,
+                step=step, actor=actor, action=action, details=details,
+                timestamp=base_time + timedelta(seconds=offset_s),
             ))
-        sample_logs.append(AuditLog(
-            case_id=ticket.case_id, run_id=f"seed-run-{ticket.case_id}",
-            step="synthesize", actor="gemini", action="llm_call",
-            details=json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 180,
-                                "output_tokens": 95, "cost": 0.000042, "latency_ms": 320, "error": None}),
-            timestamp=base_time + timedelta(seconds=30),
-        ))
-        sample_logs.append(AuditLog(
-            case_id=ticket.case_id, run_id=f"seed-run-{ticket.case_id}",
-            step="bot_intent", actor="gemini", action="llm_call",
-            details=json.dumps({"model": "gemini-3.5-flash-lite", "input_tokens": 120,
-                                "output_tokens": 60, "cost": 0.000027, "latency_ms": 280, "error": None}),
-            timestamp=base_time + timedelta(seconds=1),
-        ))
-        sample_logs.append(AuditLog(
-            case_id=ticket.case_id, run_id=f"seed-run-{ticket.case_id}",
-            step="cache", actor="policy_knowledge", action="cache_set",
-            details=f"key=abc123",
-            timestamp=base_time + timedelta(seconds=15),
-        ))
-        sample_logs.append(AuditLog(
-            case_id=ticket.case_id, run_id=f"seed-run-{ticket.case_id}",
-            step="PreToolUse", actor="hook", action="PreToolUse:hr_resolution:allow",
-            details="passed",
-            timestamp=base_time + timedelta(seconds=10),
-        ))
-        sample_logs.append(AuditLog(
-            case_id=ticket.case_id, run_id=f"seed-run-{ticket.case_id}",
-            step="PostToolUse", actor="hook", action="PostToolUse:hr_resolution:allow",
-            details=json.dumps({"issues": [], "sanitized_result": {}}),
-            timestamp=base_time + timedelta(seconds=25),
-        ))
     db.add_all(sample_logs)
 
     db.commit()
