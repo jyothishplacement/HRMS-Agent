@@ -562,35 +562,6 @@ function TicketDetail({ ticket, role, employeeId, onUpdate }) {
         </div>
       )}
 
-      {/* Run workflow button for tickets without a response */}
-      {!ticket.response && ticket.status === "open" && (
-        <div className="workflow-trigger" style={{ marginBottom: "0.75rem" }}>
-          <p className="workflow-trigger-label">
-            No AI response yet for <code>{ticket.case_id}</code>.
-          </p>
-          <button
-            className="btn btn-workflow"
-            onClick={async () => {
-              setWfLoading(true);
-              try {
-                const res = await runWorkflow(ticket.case_id);
-                setWfResult(res);
-                showToast("Workflow completed", "success");
-                onUpdate();
-              } catch (err) {
-                showToast(`Workflow error: ${err.message}`, "error");
-              } finally {
-                setWfLoading(false);
-              }
-            }}
-            disabled={wfLoading}
-          >
-            {wfLoading ? <><span className="spinner" /> Running AI Agents...</> : <>{"\u26A1"} Run AI Workflow</>}
-          </button>
-          {wfResult && <WorkflowResult result={wfResult} />}
-        </div>
-      )}
-
       {/* AI Agent Workflow Visualization */}
       <AgentWorkflow caseId={ticket.case_id} />
 
