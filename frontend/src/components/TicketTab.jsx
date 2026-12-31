@@ -372,6 +372,8 @@ function TicketDetail({ ticket, role, employeeId, onUpdate }) {
   const [toast, setToast] = useState(null);
   const [reassignTo, setReassignTo] = useState("");
   const [hrUsers, setHrUsers] = useState([]);
+  const [wfLoading, setWfLoading] = useState(false);
+  const [wfResult, setWfResult] = useState(null);
 
   const canApprove = ["hr_officer", "payroll_officer", "admin", "manager"].includes(role)
     && ticket.employee_id !== employeeId;
@@ -557,6 +559,35 @@ function TicketDetail({ ticket, role, employeeId, onUpdate }) {
               <span key={i} className="attachment-chip">&#128206; {a}</span>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Run workflow button for tickets without a response */}
+      {!ticket.response && ticket.status === "open" && (
+        <div className="workflow-trigger" style={{ marginBottom: "0.75rem" }}>
+          <p className="workflow-trigger-label">
+            No AI response yet for <code>{ticket.case_id}</code>.
+          </p>
+          <button
+            className="btn btn-workflow"
+            onClick={async () => {
+              setWfLoading(true);
+              try {
+                const res = await runWorkflow(ticket.case_id);
+                setWfResult(res);
+                showToast("Workflow completed", "success");
+                onUpdate();
+              } catch (err) {
+                showToast(`Workflow error: ${err.message}`, "error");
+              } finally {
+                setWfLoading(false);
+              }
+            }}
+            disabled={wfLoading}
+          >
+            {wfLoading ? <><span className="spinner" /> Running AI Agents...</> : <>{"\u26A1"} Run AI Workflow</>}
+          </button>
+          {wfResult && <WorkflowResult result={wfResult} />}
         </div>
       )}
 

@@ -245,19 +245,33 @@ def _run_workflow_background(case_id, employee_id):
             final_response = result.get("final_response", "")
             db = SessionLocal()
             ticket = db.query(Ticket).filter(Ticket.case_id == case_id).first()
-            if ticket and final_response:
-                ticket.response = final_response
-            if ticket and status != "failed":
-                if needs_approval:
+            if ticket:
+                if final_response:
+                    ticket.response = final_response
+                elif not ticket.response:
+                    ticket.response = "Your request has been received and is being reviewed by our HR team."
+                if status == "failed":
+                    if not ticket.response or ticket.response == "":
+                        ticket.response = "Your request has been received. Our HR team will follow up with you."
+                elif needs_approval:
                     ticket.status = "pending"
                 elif status == "closed":
                     ticket.status = "closed"
-            db.commit()
+                db.commit()
             db.close()
-            _log(employee_id, "bot", "workflow_complete", f"case={case_id} status={status}")
+            _log(employee_id, "bot", "workflow_complete", f"case={case_id} status={status} has_response={bool(final_response)}")
         except Exception as e:
+            try:
+                db = SessionLocal()
+                ticket = db.query(Ticket).filter(Ticket.case_id == case_id).first()
+                if ticket and not ticket.response:
+                    ticket.response = "Your request has been received. Our HR team will follow up with you."
+                db.commit()
+                db.close()
+            except Exception:
+                pass
             _log(employee_id, "bot", "workflow_bg_error", f"case={case_id} error={str(e)[:200]}")
-    t = threading.Thread(target=_worker, daemon=True)
+    t = threading.Thread(target=_worker, daemon=False)
     t.start()
 
 
