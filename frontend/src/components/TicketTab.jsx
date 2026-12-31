@@ -375,17 +375,17 @@ function TicketDetail({ ticket, role, employeeId, onUpdate }) {
   const [wfLoading, setWfLoading] = useState(false);
   const [wfResult, setWfResult] = useState(null);
 
-  const canApprove = ["hr_officer", "payroll_officer", "admin", "manager"].includes(role)
-    && ticket.employee_id !== employeeId;
+  const isApprovalRole = ["hr_officer", "payroll_officer", "admin", "manager"].includes(role);
+  const canApprove = isApprovalRole && ticket.employee_id !== employeeId;
   const canChallenge = ticket.employee_id === employeeId
     && ["closed", "pending", "approved"].includes(ticket.status);
-  const canEscalate = ["hr_officer", "admin"].includes(role);
-  const canClose = ["hr_officer", "admin"].includes(role);
+  const canEscalate = isApprovalRole;
+  const canClose = isApprovalRole;
   const canReassign = ["hr_officer", "admin"].includes(role);
-  const canReopen = ticket.employee_id === employeeId || ["hr_officer", "admin"].includes(role);
+  const canReopen = ticket.employee_id === employeeId || isApprovalRole;
   const canComment = true;
-  const isPending = ticket.status === "pending";
-  const needsApproval = isPending && canApprove;
+  const isActionable = ["open", "pending"].includes(ticket.status);
+  const needsApproval = isActionable && canApprove;
 
   const showToast = (msg, type) => {
     setToast({ msg, type });
