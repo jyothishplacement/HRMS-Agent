@@ -44,11 +44,11 @@
   --sidebar-text-active: #ffffff;
   --sidebar-hover: rgba(232, 96, 60, 0.08);
   --sidebar-active: rgba(232, 96, 60, 0.15);
-  --sidebar-width: 240px;
+  --sidebar-width: 200px;
 
-  --radius: 16px;
-  --radius-lg: 20px;
-  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-sm: 8px;
   --shadow-sm: 0 2px 8px rgba(26, 26, 46, 0.04);
   --shadow: 0 2px 12px rgba(26, 26, 46, 0.06);
   --shadow-md: 0 4px 20px rgba(26, 26, 46, 0.08);
@@ -63,8 +63,9 @@ body {
   font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.6;
+  line-height: 1.5;
   height: 100%;
+  font-size: 13px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -87,26 +88,26 @@ body {
   flex-direction: column;
   overflow-y: auto;
   z-index: 50;
-  border-radius: 0 24px 24px 0;
-  margin: 12px 0 12px 0;
+  border-radius: 0 20px 20px 0;
+  margin: 8px 0 8px 0;
   border-right: 1px solid rgba(232, 96, 60, 0.1);
 }
 
 .sidebar-logo {
-  padding: 20px 20px 8px;
+  padding: 14px 16px 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .sidebar-logo h1 {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 600;
   color: #ffffff;
 }
 
 .sidebar-nav {
   flex: 1;
-  padding: 4px 8px;
+  padding: 2px 6px;
 }
 
 .nav-section-label { display: none; }
@@ -114,11 +115,11 @@ body {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  margin: 2px 0;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  gap: 8px;
+  padding: 7px 12px;
+  margin: 1px 0;
+  border-radius: 8px;
+  font-size: 0.78rem;
   font-weight: 450;
   color: var(--sidebar-text);
   cursor: pointer;
@@ -152,12 +153,12 @@ body {
 .nav-item.active .nav-icon { opacity: 1; }
 
 .sidebar-footer {
-  padding: 12px 16px;
+  padding: 10px 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .sidebar-user {
@@ -167,7 +168,7 @@ body {
 }
 
 .sidebar-user-id {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: #fff;
   white-space: nowrap;
@@ -208,7 +209,7 @@ body {
 }
 
 .page-content {
-  padding: 1.5rem 2rem;
+  padding: 1rem 1.25rem;
   max-width: 1400px;
   width: 100%;
   min-width: 0;
@@ -218,7 +219,7 @@ body {
 .content-header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 16px 28px;
+  padding: 10px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -228,7 +229,7 @@ body {
 }
 
 .content-header h2 {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.01em;
@@ -335,23 +336,23 @@ body {
 /* ===== TAB CONTENT ===== */
 
 .tab-content {
-  padding: 24px 28px;
+  padding: 0;
   max-width: 1400px;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   width: 100%;
   min-width: 0;
 }
 
 .tab-content h2 {
-  font-size: 1.05rem;
+  font-size: 0.92rem;
   font-weight: 650;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   color: var(--text);
 }
 
 .tab-content h3 {
-  font-size: 1.15rem;
-  margin:1.5rem 0 0.75rem;
+  font-size: 0.92rem;
+  margin: 1rem 0 0.5rem;
 }
 
 /* ===== GRID LAYOUTS ===== */
@@ -371,7 +372,7 @@ body {
 .two-col {
   display: grid;
   grid-template-columns: 2fr 3fr;
-  gap: 1.5rem;
+  gap: 1rem;
   min-width: 0;
 }
 
@@ -389,26 +390,26 @@ body {
 /* ===== FORMS ===== */
 
 .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: 0.65rem;
 }
 
 .form-group label {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-secondary);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.3rem;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  height: 42px;
-  padding: 0.5rem 0.75rem;
+  height: 34px;
+  padding: 0.35rem 0.6rem;
   border: 1.5px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.84rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
   color: var(--text);
   background: var(--surface);
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -417,8 +418,8 @@ body {
 
 .form-group textarea {
   height: auto;
-  min-height: 88px;
-  padding: 0.5rem 0.5rem;
+  min-height: 64px;
+  padding: 0.35rem 0.5rem;
   resize: vertical;
 }
 
@@ -454,11 +455,11 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  gap: 0.375rem;
+  padding: 0.35rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  font-size: 0.82rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   transition: all var(--transition);
@@ -491,8 +492,8 @@ body {
 }
 
 .btn-sm {
-  padding: 0.4rem 0.8rem;
-  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.7rem;
   border-radius: var(--radius-sm);
 }
 
@@ -536,31 +537,31 @@ body {
 
 .metrics-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
 }
 
 .metric-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  padding: 1rem 1.25rem;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.875rem;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .metric-card .metric-value {
-  font-size: 1.65rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
 }
 
 .metric-card .metric-label {
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 500;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -571,23 +572,23 @@ body {
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 1.25rem 1.5rem;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  border-left: 4px solid var(--border);
+  gap: 0.2rem;
+  border-left: 3px solid var(--border);
   transition: transform var(--transition), box-shadow var(--transition);
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
 .stat-card .stat-value {
-  font-size: 1.75rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.02em;
@@ -595,7 +596,7 @@ body {
 }
 
 .stat-card .stat-label {
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 500;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -701,9 +702,9 @@ body {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.6rem;
-  border-radius: 6px;
-  font-size: 0.68rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.62rem;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -754,10 +755,10 @@ body {
 .filter-section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
+  border-radius: 0.6rem;
+  padding: 0.875rem;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .results-section {
@@ -783,11 +784,11 @@ body {
 .data-table thead th {
   background: var(--surface);
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 0.625rem 0.75rem;
+  padding: 0.4rem 0.6rem;
   text-align: left;
   border-bottom: 2px solid var(--border);
   position: sticky;
@@ -796,10 +797,10 @@ body {
 }
 
 .data-table tbody td {
-  padding: 0.625rem 0.75rem;
+  padding: 0.4rem 0.6rem;
   border-bottom: 1px solid var(--border-light);
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: 0.75rem;
 }
 
 .data-table tbody tr {
@@ -832,9 +833,9 @@ body {
 
 .login-card {
   background: var(--surface);
-  border-radius: 1.25rem;
-  padding: 2.25rem 2.5rem;
-  width: 420px;
+  border-radius: 1rem;
+  padding: 1.75rem 2rem;
+  width: 380px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -997,8 +998,8 @@ body {
 }
 
 .panel-header {
-  padding: 0.875rem 1.25rem;
-  font-size: 0.88rem;
+  padding: 0.6rem 1rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text);
   border-bottom: 1px solid var(--border);
@@ -1019,7 +1020,7 @@ body {
 }
 
 .panel-body {
-  padding: 1rem;
+  padding: 0.75rem;
 }
 
 .panel-body-list {
@@ -1097,11 +1098,11 @@ body {
 }
 
 .ticket-status-tab {
-  padding: 0.625rem 1rem;
+  padding: 0.4rem 0.75rem;
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-muted);
   border-bottom: 2px solid transparent;
@@ -1149,8 +1150,8 @@ body {
 .ticket-row-header {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.625rem 1rem;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
   cursor: pointer;
   transition: background var(--transition);
   min-width: 0;
@@ -1166,17 +1167,17 @@ body {
 
 .ticket-row-id {
   font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
-  width: 165px;
+  width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ticket-row-subject {
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--text);
   overflow: hidden;
@@ -1207,12 +1208,12 @@ body {
 }
 
 .ticket-row-date {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--text-faint);
   text-align: right;
   white-space: nowrap;
   flex-shrink: 0;
-  width: 120px;
+  width: 110px;
 }
 
 .ticket-row-chevron {
@@ -1231,7 +1232,7 @@ body {
 /* ===== TICKET DETAIL PANEL (expanded view) ===== */
 
 .ticket-detail-panel {
-  padding: 1.5rem 1.5rem 1rem;
+  padding: 1rem 1rem 0.75rem;
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1239,7 +1240,7 @@ body {
 .ticket-info-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
