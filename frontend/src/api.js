@@ -1,4 +1,6 @@
-const BASE = (import.meta.env.VITE_API_URL || "") + "/mcp";
+const PROD_BACKEND = "https://hiredesk-backend-6qdv.onrender.com";
+const _isLocal = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const BASE = (import.meta.env.VITE_API_URL || (_isLocal ? "" : PROD_BACKEND)) + "/mcp";
 
 let authToken = null;
 

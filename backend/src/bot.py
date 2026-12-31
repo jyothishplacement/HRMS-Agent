@@ -289,15 +289,35 @@ def _handle_create_ticket(message, employee_id, role, intent_data, history):
     db.commit()
     db.close()
 
+    # Look up the likely approver before launching the workflow (fast DB query)
+    assignee_line = ""
+    try:
+        from src.agents.ticket_orchestrator import _find_approver, CATEGORY_APPROVER_ROLE
+        _db = SessionLocal()
+        _emp = _db.query(Employee).filter(Employee.id == employee_id).first()
+        approver_id, approver_role, approver_name = _find_approver(_emp, category, _db)
+        if approver_id:
+            ticket_obj = _db.query(Ticket).filter(Ticket.case_id == case_id).first()
+            if ticket_obj:
+                ticket_obj.owner = approver_id
+                _db.commit()
+            role_label = (approver_role or "").replace("_", " ").title()
+            assignee_line = f"It has been assigned to **{approver_name}** ({role_label}) for review.\n"
+        _db.close()
+    except Exception:
+        pass
+
     _run_workflow_background(case_id, employee_id)
 
     category_label = category.replace("_", " ")
     if category in ("salary", "leaving", "workplace_concern"):
-        status_line = "**Status:** Open — will require HR approval"
+        status_line = f"**Status:** Open — requires approval\n{assignee_line}"
+    elif category in ("leave",):
+        status_line = f"**Status:** Open — pending manager review\n{assignee_line}"
     elif category in ("policy", "policy_question"):
         status_line = "**Status:** Open — being reviewed by our AI agents"
     else:
-        status_line = "**Status:** Open — being processed"
+        status_line = f"**Status:** Open — being processed\n{assignee_line}" if assignee_line else "**Status:** Open — being processed"
 
     text = (f"Ticket **{case_id}** has been created for your **{category_label}** request.\n\n"
             f"Our AI agents are now processing your request in the background. "
