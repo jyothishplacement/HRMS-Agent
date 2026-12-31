@@ -863,8 +863,12 @@ export default function TicketTab() {
                     <SLAIndicator dueDate={t.due_date} status={t.status} />
                   </div>
                   <span className="ticket-row-date">{formatDate(t.created_at)}</span>
+                  <div className="ticket-row-mobile-meta">
+                    <span>{formatDate(t.created_at)}</span>
+                    <span>{t.employee_id}</span>
+                  </div>
                   <span className="ticket-row-chevron">
-                    {expanded === t.case_id ? "&#9650;" : "&#9660;"}
+                    {expanded === t.case_id ? "\u25B2" : "\u25BC"}
                   </span>
                 </div>
                 {expanded === t.case_id && (
