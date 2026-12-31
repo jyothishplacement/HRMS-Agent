@@ -483,7 +483,7 @@ export default function App() {
           <h2>{current.label}</h2>
         </div>
 
-        <div style={{ padding: "2rem" }}>
+        <div className="page-content">
           {page === "dashboard" && <Dashboard onNavigate={navigate} />}
           {page === "tickets"   && <TicketTab />}
           {page === "chat"      && <ChatPage />}

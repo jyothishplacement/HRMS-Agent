@@ -74,54 +74,37 @@ function ProjectTab() {
   }, [isLoggedIn, loadProjects, applyFilters]);
 
   return (
-    <div style={{ padding: "2rem 2.5rem" }}>
+    <div className="tab-content">
       <h2>Project View</h2>
 
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-        <button
-          onClick={clearFilters}
-          style={{
-            padding: "0.5rem 1rem", border: "1px solid #ebe3da", borderRadius: 6,
-            background: "transparent", color: "#3d3d56", fontSize: "0.82rem", cursor: "pointer"
-          }}
-        >
-          Clear
-        </button>
-        <button
-          onClick={applyFilters}
-          style={{
-            padding: "0.5rem 1rem", border: "1px solid #e8603c", borderRadius: 6,
-            background: "#e8603c", color: "#fff", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer"
-          }}
-          disabled={loading}
-        >
+        <button className="btn" onClick={clearFilters}>Clear</button>
+        <button className="btn btn-primary" onClick={applyFilters} disabled={loading}>
           {loading ? "Loading..." : "Search"}
         </button>
       </div>
 
-      <div style={{ background: "#faf5f0", border: "1px solid #ebe3da", borderRadius: 12, padding: "1.5rem", marginBottom: "1.5rem" }}>
-        <h3 style={{ margin: "0 0 1rem 0", fontSize: "0.88rem", color: "#3d3d56" }}>Filter by Project</h3>
+      <div className="filter-section">
+        <h3 style={{ margin: "0 0 1rem 0", fontSize: "0.88rem", color: "var(--text-secondary)" }}>Filter by Project</h3>
 
-        <div style={{ display: "grid", gap: "0.5rem", gridTemplateColumns: "1fr 1fr 1fr" }}>
-          <div>
+        <div className="form-row" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
+          <div className="form-group">
+            <label>Project</label>
             <select
               value={filters.project}
               onChange={(e) => setFilters((f) => ({ ...f, project: e.target.value }))}
-              style={{ width: "100%", padding: "0.5rem 0.625rem", border: "1px solid #ebe3da", borderRadius: 6, fontSize: "0.82rem", background: "#fff", color: "#1a1a2e" }}
             >
               <option value="">All projects</option>
               {projects.map((p) => (
-                <option key={p.project_id} value={p.project_id}>
-                  {p.name}
-                </option>
+                <option key={p.project_id} value={p.project_id}>{p.name}</option>
               ))}
             </select>
           </div>
-          <div>
+          <div className="form-group">
+            <label>Milestone</label>
             <select
               value={filters.milestone}
               onChange={(e) => setFilters((f) => ({ ...f, milestone: e.target.value }))}
-              style={{ width: "100%", padding: "0.5rem 0.625rem", border: "1px solid #ebe3da", borderRadius: 6, fontSize: "0.82rem", background: "#fff", color: "#1a1a2e" }}
             >
               <option value="">All milestones</option>
               <option value="design">Design</option>
@@ -130,27 +113,25 @@ function ProjectTab() {
               <option value="deployment">Deployment</option>
             </select>
           </div>
-          <div>
+          <div className="form-group">
+            <label>Owner</label>
             <select
               value={filters.projectOwner}
               onChange={(e) => setFilters((f) => ({ ...f, projectOwner: e.target.value }))}
-              style={{ width: "100%", padding: "0.5rem 0.625rem", border: "1px solid #ebe3da", borderRadius: 6, fontSize: "0.82rem", background: "#fff", color: "#1a1a2e" }}
             >
               <option value="">All owners</option>
               {role === "admin" && projects.map((p) => (
-                <option key={p.id} value={p.owner}>
-                  {p.owner}
-                </option>
+                <option key={p.id} value={p.owner}>{p.owner}</option>
               ))}
             </select>
           </div>
         </div>
 
-        <div style={{ marginTop: "0.5rem" }}>
+        <div className="form-group" style={{ marginTop: "0.5rem" }}>
+          <label>Status</label>
           <select
             value={filters.projectStatus}
             onChange={(e) => setFilters((f) => ({ ...f, projectStatus: e.target.value }))}
-            style={{ width: "100%", padding: "0.5rem 0.625rem", border: "1px solid #ebe3da", borderRadius: 6, fontSize: "0.82rem", background: "#fff", color: "#1a1a2e" }}
           >
             <option value="">All statuses</option>
             <option value="active">Active</option>
@@ -161,45 +142,43 @@ function ProjectTab() {
         </div>
       </div>
 
-      <div style={{ background: "#faf5f0", border: "1px solid #ebe3da", borderRadius: 12, padding: "1.5rem", marginTop: "1rem" }}>
+      <div className="filter-section" style={{ marginTop: "1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-          <span style={{ fontSize: "0.82rem", color: "#6b6b80" }}>Results</span>
-          <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#e8603c" }}>{resultCount} {resultCount === 1 ? "ticket" : "tickets"}</span>
+          <span className="text-muted text-sm">Results</span>
+          <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--primary)" }}>{resultCount} {resultCount === 1 ? "ticket" : "tickets"}</span>
         </div>
 
         {resultCount > 0 && (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem" }}>
+          <div className="data-table-wrapper">
+          <table className="data-table">
             <thead>
-              <tr style={{ background: "#faf5f0", color: "#6b6b80", fontSize: "0.72rem" }}>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>ID</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Subject</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Project</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Milestone</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Status</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Priority</th>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Project</th>
+                <th>Milestone</th>
+                <th>Status</th>
+                <th>Priority</th>
               </tr>
             </thead>
             <tbody>
               {tickets.slice(0, 20).map((t) => (
-                <tr key={t.case_id} style={{ borderBottom: "1px solid #f0f0f0", transition: "background 150ms" }}>
-                  <td style={{ color: "#6b6b80" }}>{t.case_id}</td>
+                <tr key={t.case_id}>
+                  <td className="text-muted">{t.case_id}</td>
                   <td>{t.subject}</td>
                   <td>{t.project_name || "-"}</td>
                   <td>{t.milestone || "-"}</td>
-                  <td>
-                    <span className={`badge badge-${t.status}`} style={{ fontSize: "0.65rem", padding: "0.125rem 0.375rem", background: "#f0f0f0", color: "#e8603c" }}>{t.status}</span>
-                  </td>
-                  <td>
-                    <span className={`badge badge-${t.priority}`} style={{ fontSize: "0.65rem", padding: "0.125rem 0.375rem", background: "#f0f0f0", color: "#e8603c" }}>{t.priority}</span>
-                  </td>
+                  <td><span className={`badge badge-${t.status}`}>{t.status}</span></td>
+                  <td><span className={`badge badge-${t.priority}`}>{t.priority}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
 
         {resultCount === 0 && !loading && (
-          <div style={{ padding: "1rem", textAlign: "center", color: "#6b6b80" }}>
+          <div className="empty-state">
             <p>No tickets found for the selected project.</p>
           </div>
         )}

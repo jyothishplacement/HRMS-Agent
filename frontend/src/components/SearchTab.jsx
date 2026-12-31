@@ -62,13 +62,13 @@ function SearchTab() {
   }, [isLoggedIn, applySearch]);
 
   return (
-    <div style={{ padding: "2rem 2.5rem" }}>
+    <div className="tab-content">
       <h2>Search</h2>
 
-      <div style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: 12, padding: "1.5rem", marginBottom: "1.5rem", boxShadow: "0 2px 8px rgba(26,26,46,0.04)" }}>
+      <div className="filter-section">
         <h3 style={{ margin: "0 0 1rem 0", fontSize: "0.88rem", color: "var(--text-secondary)" }}>Search Tickets</h3>
 
-        <div style={{ display: "grid", gap: "0.5rem", gridTemplateColumns: "1fr 1fr" }}>
+        <div className="form-row">
           <div>
             <input
               type="text"
@@ -132,43 +132,41 @@ function SearchTab() {
         )}
       </div>
 
-      <div style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: 12, padding: "1.5rem", marginTop: "1rem", boxShadow: "0 2px 8px rgba(26,26,46,0.04)" }}>
+      <div className="filter-section" style={{ marginTop: "1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-          <span style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>Results</span>
+          <span className="text-muted text-sm">Results</span>
           <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--primary)" }}>{resultCount} {resultCount === 1 ? "ticket" : "tickets"}</span>
         </div>
 
         {resultCount > 0 && (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem" }}>
+          <div className="data-table-wrapper">
+          <table className="data-table">
             <thead>
-              <tr style={{ background: "#faf5f0", color: "var(--text-muted)", fontSize: "0.72rem" }}>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>ID</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Subject</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Employee</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Priority</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Status</th>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Employee</th>
+                <th>Priority</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {tickets.slice(0, 20).map((t) => (
-                <tr key={t.case_id} style={{ borderBottom: "1px solid var(--border-light)", transition: "background 150ms" }}>
-                  <td style={{ color: "var(--text-muted)" }}>{t.case_id}</td>
+                <tr key={t.case_id}>
+                  <td className="text-muted">{t.case_id}</td>
                   <td>{t.subject}</td>
                   <td>{t.employee_id || "—"}</td>
-                  <td>
-                    <span className={`badge badge-${t.priority}`} style={{ fontSize: "0.65rem", padding: "0.125rem 0.375rem" }}>{t.priority}</span>
-                  </td>
-                  <td>
-                    <span className={`badge badge-${t.status}`} style={{ fontSize: "0.65rem", padding: "0.125rem 0.375rem" }}>{t.status}</span>
-                  </td>
+                  <td><span className={`badge badge-${t.priority}`}>{t.priority}</span></td>
+                  <td><span className={`badge badge-${t.status}`}>{t.status}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
 
         {resultCount === 0 && !loading && (
-          <div style={{ padding: "1rem", textAlign: "center", color: "var(--text-muted)" }}>
+          <div className="empty-state">
             <p>No tickets found matching your search.</p>
           </div>
         )}

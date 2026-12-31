@@ -70,13 +70,13 @@ function AgentActivityTab() {
   };
 
   return (
-    <div style={{ padding: "2rem 2.5rem" }}>
+    <div className="tab-content">
       <h2>Agent Activity</h2>
 
-      <div style={{ background: "#faf5f0", border: "1px solid #ebe3da", borderRadius: 12, padding: "1.5rem", marginBottom: "1.5rem" }}>
-        <h3 style={{ margin: "0 0 1rem 0", fontSize: "0.88rem", color: "#3d3d56" }}>Filter by Agent & Working Mode</h3>
+      <div className="filter-section">
+        <h3 style={{ margin: "0 0 1rem 0", fontSize: "0.88rem", color: "var(--text-secondary)" }}>Filter by Agent & Working Mode</h3>
 
-        <div style={{ display: "grid", gap: "0.5rem", gridTemplateColumns: "1fr 1fr" }}>
+        <div className="form-row">
           <div>
             <select
               value={agentFilter}
@@ -125,45 +125,41 @@ function AgentActivityTab() {
         </button>
       </div>
 
-      <div style={{ background: "#faf5f0", border: "1px solid #ebe3da", borderRadius: 12, padding: "1.5rem", marginTop: "1rem" }}>
+      <div className="filter-section" style={{ marginTop: "1rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-          <span style={{ fontSize: "0.82rem", color: "#6b6b80" }}>Results</span>
-          <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#e8603c" }}>
+          <span className="text-muted text-sm">Results</span>
+          <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--primary)" }}>
             {filtered.length} of {allLogs.length} {allLogs.length === 1 ? "entry" : "entries"}
           </span>
         </div>
 
         {filtered.length > 0 && (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem" }}>
+          <div className="data-table-wrapper">
+          <table className="data-table">
             <thead>
-              <tr style={{ background: "#faf5f0", color: "#6b6b80", fontSize: "0.72rem" }}>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Case</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Agent</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Step</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Action</th>
-                <th style={{ padding: "0.5rem 0.75rem", textAlign: "left" }}>Time</th>
+              <tr>
+                <th>Case</th>
+                <th>Agent</th>
+                <th>Step</th>
+                <th>Action</th>
+                <th>Time</th>
               </tr>
             </thead>
             <tbody>
               {filtered.slice(0, 30).map((r, i) => (
-                <tr key={`${r.run_id}-${i}`} style={{ borderBottom: "1px solid #f0f0f0" }}>
-                  <td style={{ padding: "0.5rem 0.75rem", color: "#6b6b80" }}>{r.case_id}</td>
-                  <td style={{ padding: "0.5rem 0.75rem" }}>{r.actor || "\u2014"}</td>
-                  <td style={{ padding: "0.5rem 0.75rem" }}>
-                    <span style={{ fontSize: "0.68rem", padding: "0.125rem 0.375rem", background: "#e2e8f0", color: "#475569", borderRadius: "3px" }}>
-                      {r.step || "\u2014"}
-                    </span>
+                <tr key={`${r.run_id}-${i}`}>
+                  <td className="text-muted">{r.case_id}</td>
+                  <td>{r.actor || "\u2014"}</td>
+                  <td>
+                    <span className="badge badge-medium">{r.step || "\u2014"}</span>
                   </td>
-                  <td style={{ padding: "0.5rem 0.75rem" }}>
-                    <span style={{ fontSize: "0.68rem", padding: "0.125rem 0.375rem" }}>{r.action || "\u2014"}</span>
-                  </td>
-                  <td style={{ padding: "0.5rem 0.75rem", fontFamily: "monospace", fontSize: "0.72rem", color: "#6b6b80" }}>
-                    {formatDate(r.timestamp)}
-                  </td>
+                  <td>{r.action || "\u2014"}</td>
+                  <td className="mono text-muted">{formatDate(r.timestamp)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
 
         {filtered.length === 0 && !loading && (
