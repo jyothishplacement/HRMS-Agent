@@ -29,7 +29,7 @@ function formatDate(iso) {
   if (!iso) return "\u2014";
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: true });
 }
 
 function AgentActivityTab() {

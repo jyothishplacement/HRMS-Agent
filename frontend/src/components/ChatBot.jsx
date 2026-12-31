@@ -65,7 +65,7 @@ export default function ChatBot({ embedded = false }) {
         from: "bot",
         text: `Hello! I'm your HireDesk assistant. What can I help you with?`,
         agent: "bot",
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: true }),
       }]);
     }
   }, [open, embedded, messages.length, loadSuggestions]);
@@ -78,7 +78,7 @@ export default function ChatBot({ embedded = false }) {
     if (!text.trim() || loading) return;
     const userMsg = {
       from: "user", text: text.trim(),
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: true }),
     };
     setMessages(prev => [...prev, userMsg]);
     setInput("");
@@ -97,7 +97,7 @@ export default function ChatBot({ embedded = false }) {
         agents_used: res.agents_used,
         actions: res.actions,
         tokens: res.tokens,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: true }),
       };
       setMessages(prev => [...prev, botMsg]);
       if (res.actions) {
@@ -110,7 +110,7 @@ export default function ChatBot({ embedded = false }) {
         from: "bot",
         text: "Something went wrong. Try again or type \"talk to HR\".",
         agent: "error",
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: true }),
       }]);
     }
     setLoading(false);
