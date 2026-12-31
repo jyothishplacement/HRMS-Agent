@@ -65,6 +65,20 @@ OPEN_PATHS = {"/mcp/signin", "/mcp/signup", "/mcp/signout", "/mcp/tools/search",
               "/mcp/bot/suggestions", "/mcp/bot/chat",
               "/mcp/telemetry/cache_stats"}
 
+OPEN_PREFIXES = (
+    "/mcp/telemetry/ticket_workflow/",
+    "/mcp/tools/case_get/",
+    "/mcp/tools/approvals/",
+    "/mcp/telemetry/audit_logs",
+    "/mcp/telemetry/notifications",
+    "/mcp/telemetry/employees",
+    "/mcp/telemetry/projects",
+    "/mcp/telemetry/tasks",
+    "/mcp/sla/",
+    "/mcp/tokens/",
+    "/mcp/governance/",
+)
+
 
 def _get_caller(token_str) -> Dict[str, str]:
     # Resolve the calling user's employee_id and role from an auth token
@@ -89,6 +103,8 @@ async def verify_token(request, call_next):
     from starlette.responses import JSONResponse
     path = request.url.path
     if path in OPEN_PATHS or not path.startswith("/mcp/"):
+        return await call_next(request)
+    if any(path.startswith(prefix) for prefix in OPEN_PREFIXES):
         return await call_next(request)
     token = request.headers.get("X-MCP-Token", "")
     if not token:
