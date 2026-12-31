@@ -23,11 +23,11 @@ services:
     routes:
       - type: rewrite
         source: /mcp/*
-        destination: https://hiredesk-backend.onrender.com/mcp/*
+        destination: https://hiredesk-backend-6qdv.onrender.com/mcp/*
     headers:
       - path: /*
         name: Cache-Control
         value: public, max-age=0, must-revalidate
     envVars:
       - key: VITE_API_URL
-        value: https://hiredesk-backend.onrender.com
+        value: https://hiredesk-backend-6qdv.onrender.com
