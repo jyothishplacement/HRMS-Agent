@@ -659,6 +659,142 @@ async def get_audit_logs(limit: int = 200):
     return {"logs": result, "total": len(result)}
 
 
+@app.get("/mcp/telemetry/ticket_workflow/{case_id}")
+async def get_ticket_workflow(case_id: str):
+    # Returns the full AI agent workflow execution data for a single ticket
+    from src.database import AuditLog
+    import json as _json
+
+    db = SessionLocal()
+    ticket = db.query(Ticket).filter(Ticket.case_id == case_id).first()
+    if not ticket:
+        db.close()
+        raise HTTPException(status_code=404, detail="Ticket not found")
+
+    logs = db.query(AuditLog).filter(
+        AuditLog.case_id == case_id
+    ).order_by(AuditLog.timestamp.asc()).all()
+
+    runs = sorted(set(l.run_id for l in logs if l.run_id and l.run_id != "notification"))
+
+    events = []
+    llm_calls = []
+    tool_hooks = []
+    agents_seen = set()
+    total_tokens = 0
+    total_cost = 0.0
+    failed_steps = 0
+    retry_count = 0
+
+    for l in logs:
+        evt = {
+            "id": l.id,
+            "run_id": l.run_id,
+            "step": l.step,
+            "actor": l.actor,
+            "action": l.action,
+            "details": l.details,
+            "timestamp": str(l.timestamp),
+        }
+        events.append(evt)
+
+        if l.actor and l.actor not in ("system", "hook", "chat_bot", "gemini"):
+            agents_seen.add(l.actor)
+
+        if l.action == "llm_call" and l.details:
+            try:
+                d = _json.loads(l.details)
+                llm_calls.append({
+                    "agent": l.step,
+                    "model": d.get("model", ""),
+                    "input_tokens": d.get("input_tokens", 0),
+                    "output_tokens": d.get("output_tokens", 0),
+                    "cost": d.get("cost", 0),
+                    "latency_ms": d.get("latency_ms", 0),
+                    "error": d.get("error"),
+                    "timestamp": str(l.timestamp),
+                })
+                total_tokens += d.get("input_tokens", 0) + d.get("output_tokens", 0)
+                total_cost += d.get("cost", 0) or 0
+            except (_json.JSONDecodeError, TypeError):
+                pass
+
+        if l.step in ("PreToolUse", "PostToolUse"):
+            tool_hooks.append(evt)
+
+        if "failed" in (l.action or "").lower():
+            failed_steps += 1
+        if "retry" in (l.action or "").lower():
+            retry_count += 1
+
+    workflow_steps = []
+    step_order = ["intake", "triage", "employee_info", "orchestrate", "route",
+                  "policy_lookup", "hr_resolution", "payroll_lookup", "project_lookup",
+                  "analytics_run", "validate", "synthesize", "approve", "close",
+                  "challenge", "backup_escalation"]
+
+    seen_steps = {}
+    for l in logs:
+        step_key = l.step.lower() if l.step else ""
+        if step_key in ("pretooluse", "posttooluse", "cache", "llm", "notify", "bot", "mcp"):
+            continue
+        if step_key not in seen_steps:
+            seen_steps[step_key] = {
+                "step": l.step,
+                "actor": l.actor,
+                "action": l.action,
+                "status": "completed",
+                "timestamp": str(l.timestamp),
+                "details": l.details,
+            }
+        last = seen_steps[step_key]
+        if "failed" in (l.action or "").lower():
+            last["status"] = "failed"
+        elif "pending" in (l.action or "").lower() or "approval_required" in (l.action or "").lower():
+            last["status"] = "pending"
+
+    for step_key in step_order:
+        if step_key in seen_steps:
+            workflow_steps.append(seen_steps[step_key])
+    for key, val in seen_steps.items():
+        if key not in step_order:
+            workflow_steps.append(val)
+
+    first_ts = logs[0].timestamp if logs else None
+    last_ts = logs[-1].timestamp if logs else None
+    duration_ms = int((last_ts - first_ts).total_seconds() * 1000) if first_ts and last_ts else 0
+
+    db.close()
+    return {
+        "case_id": case_id,
+        "ticket": {
+            "subject": ticket.subject,
+            "category": ticket.category,
+            "priority": ticket.priority,
+            "status": ticket.status,
+            "employee_id": ticket.employee_id,
+            "owner": ticket.owner,
+            "created_at": str(ticket.created_at) if ticket.created_at else None,
+            "response": ticket.response,
+        },
+        "runs": runs,
+        "metrics": {
+            "agents_involved": len(agents_seen),
+            "total_execution_ms": duration_ms,
+            "llm_calls": len(llm_calls),
+            "total_tokens": total_tokens,
+            "tools_executed": len([h for h in tool_hooks if h["step"] == "PreToolUse"]),
+            "failed_steps": failed_steps,
+            "retry_count": retry_count,
+            "estimated_cost": round(total_cost, 6),
+        },
+        "workflow_steps": workflow_steps,
+        "events": events,
+        "llm_calls": llm_calls,
+        "tool_hooks": tool_hooks,
+    }
+
+
 @app.get("/mcp/telemetry/cache_stats")
 async def get_cache_stats():
     # Returns cache performance statistics (hits, misses, hit rate, entries by agent)

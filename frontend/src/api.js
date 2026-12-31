@@ -141,6 +141,10 @@ export async function getAuditLogs(limit = 200) {
   return request(`/telemetry/audit_logs?limit=${limit}`);
 }
 
+export async function getTicketWorkflow(caseId) {
+  return request(`/telemetry/ticket_workflow/${encodeURIComponent(caseId)}`);
+}
+
 export async function getCacheStats() {
   return request(`/telemetry/cache_stats`);
 }

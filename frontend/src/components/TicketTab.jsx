@@ -6,6 +6,7 @@ import {
 } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { SLAIndicator } from "./FilterToolbar";
+import AgentWorkflow from "./AgentWorkflow";
 
 const CATEGORIES = [
   "salary", "leave", "policy", "joining", "leaving",
@@ -559,8 +560,8 @@ function TicketDetail({ ticket, role, employeeId, onUpdate }) {
         </div>
       )}
 
-      {/* Workflow Timeline - shown after agent response */}
-      <WorkflowTimeline ticket={ticket} />
+      {/* AI Agent Workflow Visualization */}
+      <AgentWorkflow caseId={ticket.case_id} />
 
       {/* AI Agent Response */}
       <AgentResponse response={ticket.response} />
