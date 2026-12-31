@@ -62,7 +62,8 @@ auth = MCPAuth()
 
 OPEN_PATHS = {"/mcp/signin", "/mcp/signup", "/mcp/signout", "/mcp/tools/search",
               "/mcp/tools/policy_search", "/docs", "/openapi.json",
-              "/mcp/bot/suggestions", "/mcp/telemetry/cache_stats"}
+              "/mcp/bot/suggestions", "/mcp/bot/chat",
+              "/mcp/telemetry/cache_stats"}
 
 
 def _get_caller(token_str) -> Dict[str, str]:
