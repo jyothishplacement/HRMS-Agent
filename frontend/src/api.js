@@ -14,12 +14,24 @@ async function request(path, opts = {}) {
   if (authToken) {
     headers["X-MCP-Token"] = authToken;
   }
-  const res = await fetch(`${BASE}${path}`, { ...opts, headers });
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`${res.status}: ${body}`);
+  const timeout = opts.timeout || 90000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const res = await fetch(`${BASE}${path}`, { ...opts, headers, signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`${res.status}: ${body}`);
+    }
+    return res.json();
+  } catch (err) {
+    clearTimeout(timer);
+    if (err.name === "AbortError") {
+      throw new Error("Request timeout — the server is taking too long to respond.");
+    }
+    throw err;
   }
-  return res.json();
 }
 
 // Auth

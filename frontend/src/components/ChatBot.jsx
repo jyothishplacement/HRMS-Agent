@@ -105,13 +105,25 @@ export default function ChatBot({ embedded = false }) {
       } else {
         loadSuggestions();
       }
-    } catch {
+    } catch (err) {
+      const errMsg = err?.message || String(err);
+      const isTimeout = errMsg.includes("Failed to fetch") || errMsg.includes("NetworkError") || errMsg.includes("timeout");
+      const isAuth = errMsg.includes("401") || errMsg.includes("Sign-in");
+      let userText;
+      if (isTimeout) {
+        userText = "The request is taking longer than expected. Your message was received \u2014 please check back in a moment, or say **check my ticket status**.";
+      } else if (isAuth) {
+        userText = "Your session may have expired. Please log out and sign in again.";
+      } else {
+        userText = "I wasn't able to process that right now. Please try again, or type **talk to HR** to reach a person.";
+      }
       setMessages(prev => [...prev, {
         from: "bot",
-        text: "Something went wrong. Try again or type \"talk to HR\".",
+        text: userText,
         agent: "error",
         time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata", hour12: true }),
       }]);
+      console.error("[HireDesk Chat]", errMsg);
     }
     setLoading(false);
     scrollBottom();

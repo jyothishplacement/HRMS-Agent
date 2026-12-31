@@ -262,12 +262,36 @@ def _handle_create_ticket(message, employee_id, role, intent_data, history):
     db.close()
 
     from src.workflow import run_ticket_workflow
-    result = run_ticket_workflow(case_id)
+    try:
+        result = run_ticket_workflow(case_id)
+    except Exception as wf_err:
+        _log(employee_id, "bot", "workflow_error", f"case={case_id} error={str(wf_err)[:200]}")
+        return {
+            "text": (f"Ticket **{case_id}** has been created for your **{category}** request.\n\n"
+                     f"Our AI agents are processing it. You'll be notified when it's ready.\n\n"
+                     f"**Status:** Open\n"
+                     f"Say **check status {case_id}** to see updates."),
+            "ticket_id": case_id, "status": "open",
+            "agents_used": [], "needs_approval": False,
+            "tokens": 0, "agent": "bot_create_fallback",
+        }
 
     status = result.get("status", "unknown")
     final_response = result.get("final_response", "")
     agents_used = result.get("agents_used", [])
     needs_approval = result.get("needs_approval", False)
+
+    if status == "failed":
+        error_detail = result.get("error", "")
+        return {
+            "text": (f"Ticket **{case_id}** has been created for your **{category}** request.\n\n"
+                     f"Our team will review it and follow up with you.\n\n"
+                     f"**Status:** Open — awaiting HR review\n"
+                     f"Say **check status {case_id}** anytime to see updates."),
+            "ticket_id": case_id, "status": "open",
+            "agents_used": agents_used, "needs_approval": False,
+            "tokens": result.get("total_tokens", 0), "agent": "workflow_pipeline",
+        }
 
     if needs_approval:
         approver_name = ""
