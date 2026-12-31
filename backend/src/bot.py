@@ -233,8 +233,36 @@ def _handle_list_tickets(message, employee_id, role, intent_data, history):
     return {"text": "\n".join(lines), "agent": "bot_list"}
 
 
+def _run_workflow_background(case_id, employee_id):
+    # Runs the 9-agent workflow in a background thread so the chat response returns immediately
+    import threading
+    def _worker():
+        try:
+            from src.workflow import run_ticket_workflow
+            result = run_ticket_workflow(case_id)
+            status = result.get("status", "unknown")
+            needs_approval = result.get("needs_approval", False)
+            final_response = result.get("final_response", "")
+            db = SessionLocal()
+            ticket = db.query(Ticket).filter(Ticket.case_id == case_id).first()
+            if ticket and final_response:
+                ticket.response = final_response
+            if ticket and status != "failed":
+                if needs_approval:
+                    ticket.status = "pending"
+                elif status == "closed":
+                    ticket.status = "closed"
+            db.commit()
+            db.close()
+            _log(employee_id, "bot", "workflow_complete", f"case={case_id} status={status}")
+        except Exception as e:
+            _log(employee_id, "bot", "workflow_bg_error", f"case={case_id} error={str(e)[:200]}")
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+
+
 def _handle_create_ticket(message, employee_id, role, intent_data, history):
-    # Creates a new ticket, checks for duplicates, runs the full 9-agent workflow, and returns the result
+    # Creates a new ticket, launches the 9-agent workflow in background, and responds immediately
     category = intent_data.get("category", "policy_question")
     priority = intent_data.get("priority", "medium")
     query = intent_data.get("query", message)
@@ -261,72 +289,27 @@ def _handle_create_ticket(message, employee_id, role, intent_data, history):
     db.commit()
     db.close()
 
-    from src.workflow import run_ticket_workflow
-    try:
-        result = run_ticket_workflow(case_id)
-    except Exception as wf_err:
-        _log(employee_id, "bot", "workflow_error", f"case={case_id} error={str(wf_err)[:200]}")
-        return {
-            "text": (f"Ticket **{case_id}** has been created for your **{category}** request.\n\n"
-                     f"Our AI agents are processing it. You'll be notified when it's ready.\n\n"
-                     f"**Status:** Open\n"
-                     f"Say **check status {case_id}** to see updates."),
-            "ticket_id": case_id, "status": "open",
-            "agents_used": [], "needs_approval": False,
-            "tokens": 0, "agent": "bot_create_fallback",
-        }
+    _run_workflow_background(case_id, employee_id)
 
-    status = result.get("status", "unknown")
-    final_response = result.get("final_response", "")
-    agents_used = result.get("agents_used", [])
-    needs_approval = result.get("needs_approval", False)
-
-    if status == "failed":
-        error_detail = result.get("error", "")
-        return {
-            "text": (f"Ticket **{case_id}** has been created for your **{category}** request.\n\n"
-                     f"Our team will review it and follow up with you.\n\n"
-                     f"**Status:** Open — awaiting HR review\n"
-                     f"Say **check status {case_id}** anytime to see updates."),
-            "ticket_id": case_id, "status": "open",
-            "agents_used": agents_used, "needs_approval": False,
-            "tokens": result.get("total_tokens", 0), "agent": "workflow_pipeline",
-        }
-
-    if needs_approval:
-        approver_name = ""
-        approver_role = ""
-        for step in result.get("history", []):
-            if step.get("approver"):
-                approver_name = step.get("approver", "")
-                break
-        # Look up approver display name from ticket owner
-        try:
-            _db = SessionLocal()
-            _ticket = _db.query(Ticket).filter(Ticket.case_id == case_id).first()
-            if _ticket and _ticket.owner:
-                _approver = _db.query(Employee).filter(Employee.id == _ticket.owner).first()
-                if _approver:
-                    approver_name = _approver.name
-                    approver_role = _approver.role.replace("_", " ").title()
-            _db.close()
-        except Exception:
-            pass
-        reviewer_line = f"It has been assigned to **{approver_name}** ({approver_role}) for review." if approver_name else "It's been sent for review."
-        text = (f"Ticket **{case_id}** created for your **{category}** request.\n\n"
-                f"We've reviewed your request and it requires approval before it "
-                f"can be finalized. {reviewer_line}\n\n"
-                f"**Status:** Pending approval\n"
-                f"You'll be notified once a decision is made.")
+    category_label = category.replace("_", " ")
+    if category in ("salary", "leaving", "workplace_concern"):
+        status_line = "**Status:** Open — will require HR approval"
+    elif category in ("policy", "policy_question"):
+        status_line = "**Status:** Open — being reviewed by our AI agents"
     else:
-        text = (f"Ticket **{case_id}** created and processed.\n\n"
-                f"{final_response}\n\n"
-                f"**Status:** {status.title()}")
+        status_line = "**Status:** Open — being processed"
+
+    text = (f"Ticket **{case_id}** has been created for your **{category_label}** request.\n\n"
+            f"Our AI agents are now processing your request in the background. "
+            f"This usually takes a few moments.\n\n"
+            f"{status_line}\n"
+            f"Say **check status {case_id}** to see the full result once it's ready.")
 
     return {
-        "text": text, "ticket_id": case_id, "status": status,
-        "agents_used": agents_used, "needs_approval": needs_approval,
-        "tokens": result.get("total_tokens", 0), "agent": "workflow_pipeline",
+        "text": text, "ticket_id": case_id, "status": "open",
+        "agents_used": [], "needs_approval": False,
+        "tokens": 0, "agent": "workflow_pipeline",
+        "actions": [f"check status {case_id}", "show my tickets"],
     }
 
 
